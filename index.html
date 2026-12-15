@@ -1,0 +1,3446 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Баллистика · Лаборатория механики</title><style>:root {
+  color-scheme: light;
+  --bg: #f1f4f6;
+  --panel: #fff;
+  --soft: #eff4f5;
+  --ink: #172d42;
+  --muted: #516779;
+  --accent: #007873;
+  --tint: #e2f4f1;
+  --plot: #eff8fc;
+  --grid: #cbe1ec;
+  --axis: #627f93;
+  --ground: #dceae9;
+  --line: #d6e0e6;
+  --speed: #00786f;
+  --relative: #975600;
+  --gravity: #c83b30;
+  --drag: #1466b5;
+  --buoyancy: #8247a5;
+  --contact: #535d72;
+  --ref: #795f90;
+}
+.dark {
+  color-scheme: dark;
+  --bg: #0b141e;
+  --panel: #152331;
+  --soft: #1d3040;
+  --ink: #e7f2ff;
+  --muted: #aec3d3;
+  --accent: #61d6c6;
+  --tint: #143e41;
+  --plot: #101e2b;
+  --grid: #263f52;
+  --axis: #90aabc;
+  --ground: #20393e;
+  --line: #304758;
+  --speed: #55dfcb;
+  --relative: #ffbf61;
+  --gravity: #ff8277;
+  --drag: #72bcff;
+  --buoyancy: #d8a1ff;
+  --contact: #ccd9ed;
+  --ref: #c3abed;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0 auto;
+  background: var(--bg);
+  color: var(--ink);
+  font:
+    clamp(14px, 1vw, 16px) / 1.4 -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  max-width: 1980px;
+  padding: 0 1.6vw 1rem;
+}
+header,
+.bar,
+.transport,
+.group,
+.tools,
+nav,
+h1,
+label,
+.dialog-head,
+.exports,
+.setting,
+.field,
+.number {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+header,
+.bar,
+.dialog-head,
+.field {
+  justify-content: space-between;
+}
+header {
+  padding: 1.15em 0.2em;
+  flex-wrap: wrap;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  letter-spacing: -0.035em;
+}
+h1 {
+  font-size: 1.95em;
+}
+svg {
+  color: var(--accent);
+}
+h2 {
+  font-size: 1.45em;
+}
+h3 {
+  font-size: 1.18em;
+  margin: 1em 0 0.45em;
+}
+button,
+select,
+input {
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+button,
+select,
+.number {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  padding: 0 0.8em;
+  min-height: 2.55em;
+  font-weight: 550;
+  cursor: pointer;
+}
+select {
+  padding: 0 0.45em;
+}
+button:hover,
+select:hover,
+.number:focus-within {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.primary,
+nav button[aria-pressed='true'],
+.primary:hover {
+  background: #007a75;
+  color: white;
+  border-color: transparent;
+}
+nav {
+  padding: 3px;
+  gap: 2px;
+  border-radius: 10px;
+  background: var(--soft);
+}
+header nav {
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+nav button,
+.link {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  white-space: nowrap;
+  min-height: 2.35em;
+}
+.link {
+  color: var(--accent);
+  padding: 0;
+}
+main {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(344px, 27vw, 455px);
+  gap: 1.2vw;
+  align-items: start;
+}
+section,
+aside,
+dialog {
+  background: var(--panel);
+  border-radius: 16px;
+  border: 1px solid var(--line);
+  padding: 1.2em;
+  box-shadow: 0 3px 8px #122e4005;
+  min-width: 0;
+}
+section {
+  display: flex;
+  flex-direction: column;
+  padding-top: 0.85em;
+  min-height: calc(96dvh / var(--scale, 1) - 5em);
+  gap: 0.8em;
+}
+.scene {
+  position: relative;
+  min-height: 305px;
+  flex: 1;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+canvas {
+  display: block;
+  width: 100%;
+}
+#plot {
+  position: absolute;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+#plot:active {
+  cursor: grabbing;
+}
+.bar,
+.group,
+.exports,
+.transport,
+.tools {
+  flex-wrap: wrap;
+}
+.group {
+  gap: 0.65em;
+}
+#layers {
+  gap: 1.05em;
+}
+label {
+  cursor: pointer;
+  gap: 0.45em;
+}
+input {
+  margin: 0;
+  accent-color: var(--accent);
+}
+input[type='checkbox'] {
+  width: 1.15em;
+  height: 1.15em;
+  cursor: pointer;
+}
+.legend,
+#status,
+small,
+.note {
+  font-size: 0.9em;
+  color: var(--muted);
+}
+#legend span:before {
+  content: '';
+  display: inline-block;
+  width: 1em;
+  height: 3px;
+  background: var(--c);
+  vertical-align: middle;
+  margin-right: 0.4em;
+  border-radius: 3px;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  padding: 0.9em 0;
+  border-block: 1px solid var(--line);
+  gap: 0.6em;
+}
+.metrics div {
+  padding-left: 1em;
+  border-left: 1px solid var(--line);
+}
+.metrics div:first-child {
+  border: 0;
+}
+.metrics strong {
+  display: block;
+  font-size: clamp(19px, 1.65vw, 30px);
+  letter-spacing: -0.03em;
+}
+.metrics b {
+  color: var(--muted);
+  font-weight: 500;
+  font-size: 0.7em;
+}
+#play {
+  width: 9em;
+  height: 2.8em;
+}
+#restart,
+#in,
+#out,
+#theme {
+  font-size: 1.3em;
+  padding: 0;
+  min-height: 2em;
+  width: 2em;
+}
+input[type='range'] {
+  cursor: pointer;
+  width: 100%;
+  height: 18px;
+}
+#timeline {
+  flex: 1;
+  min-width: 90px;
+}
+#status {
+  min-height: 1.4em;
+}
+.conditions {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.author {
+  display: inline-flex;
+  align-items: center;
+  place-self: center;
+  gap: 0.4em;
+  margin-top: 0.65em;
+  min-height: 2.8em;
+  color: var(--muted);
+  font-size: 0.94em;
+  font-weight: 600;
+  text-decoration: none;
+}
+.author::before,
+.author::after {
+  content: '';
+  width: 2.5em;
+  height: 1px;
+  background: var(--line);
+  margin-inline: 0.55em;
+}
+.author span {
+  font: italic 1.15em Georgia, serif;
+  font-weight: 400;
+}
+.author:is(:hover, :focus-visible) {
+  color: var(--accent);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .author svg {
+    transition: transform 160ms ease;
+  }
+  .author:is(:hover, :focus-visible) svg {
+    transform: translate(2px, -2px);
+  }
+}
+#experiment-nav {
+  margin: 0 0 0.65em;
+  padding-inline: 0.4em;
+}
+#back-experiment {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  white-space: normal;
+  text-align: left;
+  max-width: 100%;
+}
+#back-experiment svg {
+  flex: none;
+}
+#back-experiment:hover span {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+#active-experiment {
+  display: block;
+  font-size: 1.15em;
+  letter-spacing: -0.02em;
+}
+#tabs {
+  margin: 1em 0;
+}
+#tabs button {
+  flex: 1;
+  padding: 0 0.25em;
+}
+#fields {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.65em;
+}
+.field {
+  margin: 0.5em 0;
+}
+.field select {
+  max-width: 60%;
+  font-weight: 500;
+}
+.number {
+  width: 43%;
+  padding: 0 0.65em;
+  cursor: text;
+}
+.number input {
+  border: none;
+  background: none;
+  width: 100%;
+  outline: 0;
+  font-weight: 550;
+}
+.number small {
+  white-space: nowrap;
+}
+.setting {
+  min-height: 2.8em;
+}
+.setting label {
+  flex: 1;
+  justify-content: space-between;
+  gap: 0.7em;
+}
+.setting input {
+  appearance: none;
+  width: 2.55em;
+  height: 1.45em;
+  background: #93a6b3;
+  border-radius: 30px;
+  padding: 0.18em;
+  flex-shrink: 0;
+}
+.setting input:before {
+  display: block;
+  content: '';
+  width: 1.09em;
+  height: 1.09em;
+  border-radius: 50%;
+  background: white;
+}
+.setting input:checked {
+  background: #00867e;
+}
+.setting input:checked:before {
+  margin-left: auto;
+}
+.info {
+  border-radius: 50%;
+  min-height: 0;
+  width: 1.5em;
+  height: 1.5em;
+  font-size: 0.84em;
+  color: var(--muted);
+  padding: 0;
+}
+#tooltip {
+  position: fixed;
+  z-index: 10;
+  max-width: min(330px, 90vw);
+  border-radius: 9px;
+  padding: 0.9em;
+  background: var(--ink);
+  color: var(--panel);
+  pointer-events: none;
+}
+#error,
+#loadError {
+  color: var(--gravity);
+}
+dialog {
+  width: min(760px, 94vw);
+  max-height: 88dvh;
+  color: inherit;
+  padding: 0 1.5em 1.3em;
+}
+dialog::backdrop {
+  background: #081c30a1;
+}
+.dialog-head {
+  position: sticky;
+  top: 0;
+  background: var(--panel);
+  padding: 1em 0;
+  z-index: 2;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 1em;
+}
+dialog p,
+li {
+  line-height: 1.6;
+}
+summary,
+a {
+  color: var(--accent);
+  cursor: pointer;
+  font-weight: 600;
+}
+details {
+  padding: 0.8em 0;
+  border-bottom: 1px solid var(--line);
+}
+#library {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+#library button,
+#hits button {
+  text-align: left;
+  padding: 1em;
+  width: 100%;
+}
+#library small,
+#hits small {
+  display: block;
+  font-weight: 400;
+  margin-top: 0.4em;
+}
+#hits button {
+  margin-bottom: 5px;
+}
+.exports {
+  margin-top: 1em;
+}
+@media (min-width: 1000px) {
+  body {
+    zoom: var(--scale, 1);
+  }
+}
+@media (max-height: 820px) and (min-width: 950px) {
+  header {
+    padding: 0.65em 0;
+  }
+  aside {
+    padding: 1em;
+  }
+  .setting {
+    min-height: 2.45em;
+  }
+  #tabs {
+    margin: 0.7em 0;
+  }
+  section {
+    gap: 0.6em;
+  }
+  .metrics {
+    padding: 0.65em 0;
+  }
+}
+@media (max-width: 1150px) {
+  header nav {
+    order: 3;
+    width: 100%;
+  }
+  header nav button {
+    flex: 1;
+  }
+  .metrics div {
+    padding-left: 0.5em;
+  }
+}
+@media (max-width: 960px) {
+  main {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .conditions {
+    display: contents;
+  }
+  .author {
+    margin-top: 0;
+  }
+  #experiment-nav {
+    order: -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0 1em;
+    margin: 0;
+  }
+  section {
+    min-height: auto;
+  }
+  .scene {
+    height: 48dvh;
+    flex: auto;
+  }
+  #scale {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  header {
+    gap: 10px;
+  }
+  h1 {
+    font-size: 1.5em;
+  }
+  .tools {
+    gap: 5px;
+  }
+  header nav button {
+    padding: 0 0.35em;
+    font-size: 0.9em;
+  }
+  section,
+  aside {
+    padding: 0.8em;
+  }
+  #layers {
+    gap: 0.7em;
+    font-size: 0.91em;
+  }
+  .metrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  #library {
+    grid-template-columns: 1fr;
+  }
+  .metrics div {
+    border: none;
+  }
+  .transport {
+    gap: 5px;
+  }
+  .transport button {
+    padding: 0 0.5em;
+  }
+  #timeline {
+    order: -2;
+    flex-basis: 70%;
+  }
+  #clock {
+    order: -1;
+  }
+  #play {
+    width: 8em;
+  }
+  #plot {
+    touch-action: pan-y;
+  }
+  .scene {
+    height: 44dvh;
+  }
+}
+.setting label {
+  justify-content: flex-start;
+}
+.setting .info {
+  margin-left: auto;
+}
+.setting input:disabled {
+  opacity: 0.55;
+}
+#layers label,
+.legend label {
+  white-space: nowrap;
+}
+#status {
+  font-variant-numeric: tabular-nums;
+}
+#clock {
+  white-space: nowrap;
+}
+#fields details summary {
+  color: var(--muted);
+  font-size: 0.94em;
+}
+#fields details {
+  border: none;
+  padding: 0.55em 0 0.25em;
+}
+input[type='range'] {
+  accent-color: #00867e;
+}
+@media (min-width: 1151px) and (max-height: 900px) {
+  header {
+    padding: 0.8em 0.2em;
+  }
+  aside {
+    padding: 1em;
+  }
+  #tabs {
+    margin: 0.65em 0;
+  }
+  .setting {
+    min-height: 2.45em;
+  }
+}
+@media (max-width: 620px) {
+  header nav {
+    overflow-x: auto;
+  }
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  #layers {
+    justify-content: space-between;
+    width: 100%;
+  }
+  .tools {
+    width: 100%;
+    justify-content: space-between;
+  }
+  #fields .number {
+    width: 47%;
+  }
+}
+@media (max-width: 1300px) and (min-width: 1151px) {
+  header button {
+    padding-inline: 0.55em;
+  }
+  header {
+    font-size: 0.95em;
+  }
+}
+@media (max-width: 380px) {
+  header .tools button {
+    padding-inline: 0.45em;
+  }
+}
+[hidden] {
+  display: none !important;
+}
+.modes {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  min-width: 0;
+}
+#browse {
+  color: var(--accent);
+  white-space: nowrap;
+  background: var(--tint);
+  border-color: transparent;
+}
+#count {
+  margin-left: 0.25em;
+  font-variant-numeric: tabular-nums;
+}
+#mac {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  min-height: 2.55em;
+  min-width: 2.55em;
+  padding-inline: 0.55em;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  text-decoration: none;
+  white-space: nowrap;
+}
+#mac:hover {
+  border-color: var(--accent);
+}
+@media (max-width: 700px), (min-width: 1151px) and (max-width: 1300px) {
+  #mac span {
+    display: none;
+  }
+}
+.camera {
+  gap: 0.35em;
+}
+.camera label {
+  margin-right: 0.6em;
+}
+.camera button {
+  white-space: nowrap;
+}
+#layers {
+  gap: 0.9em;
+}
+#legend:empty {
+  display: none;
+}
+#speed-law:not([hidden]) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.2em;
+  flex-wrap: wrap;
+  font-size: 1.26em;
+  color: var(--speed);
+  padding: 0.35em 0;
+}
+#speed-law math {
+  font-variant-numeric: tabular-nums;
+}
+#status:empty {
+  display: none;
+}
+#status {
+  line-height: 1.55;
+}
+#topics {
+  margin-bottom: 1em;
+  flex-wrap: wrap;
+}
+#topics button {
+  flex: 1;
+}
+#library button[aria-current='true'] {
+  border-color: var(--accent);
+  background: var(--tint);
+}
+#library button[aria-current='true']::after {
+  content: 'Открыт сейчас';
+  display: block;
+  margin-top: 0.45em;
+  font-size: 0.85em;
+  color: var(--accent);
+}
+#wall-modes {
+  margin: 0 0 0.85em 0;
+}
+#wall-modes select {
+  width: 53%;
+}
+.wall-settings {
+  margin: 0.5em 0;
+}
+.wall-settings summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+#fields .wall-settings summary {
+  color: var(--accent);
+}
+#fields .wall-settings + .wall-settings {
+  border-top: 1px solid var(--line);
+  padding-top: 0.8em;
+}
+#theme {
+  font-family: system-ui;
+}
+#fields .note {
+  margin: 0.5em 0;
+  line-height: 1.5;
+}
+@media (max-width: 1150px) {
+  .modes {
+    order: 3;
+    width: 100%;
+  }
+  .modes nav {
+    order: 0;
+  }
+  .camera {
+    margin-left: auto;
+  }
+}
+@media (max-width: 960px) {
+  .page-zoom {
+    display: none;
+  }
+}
+@media (max-width: 620px) {
+  .modes {
+    display: contents;
+  }
+  header .tools {
+    width: auto;
+  }
+  header nav {
+    width: 100%;
+  }
+  #browse {
+    order: 4;
+    flex: 1;
+    min-height: 2.25em;
+  }
+  .camera {
+    justify-content: space-between;
+    width: 100%;
+    font-size: 0.93em;
+  }
+  .camera label {
+    margin: 0;
+  }
+  #speed-law:not([hidden]) {
+    font-size: 1em;
+  }
+  #speed-law:not([hidden]) {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    min-height: 4.7em;
+  }
+}
+.eqs {
+  background: var(--soft);
+  border-radius: 8px;
+  margin: 0.9em 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  padding: 1.15em 0.7em;
+  gap: 1.3em 2em;
+}
+.eqs math {
+  font-size: 1.28em;
+  overflow: auto;
+  max-width: 100%;
+  padding: 0.28em 0;
+}
+#formula-pages {
+  margin-bottom: 1em;
+}
+#formula-pages button {
+  flex: 1;
+}
+#constants table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+#constants td,
+#constants th {
+  padding: 0.68em 0.45em;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+#constants th {
+  color: var(--muted);
+  background: var(--soft);
+  font-size: 0.92em;
+  font-weight: 600;
+}
+#constants :is(td, th):first-child {
+  text-align: left;
+}
+#live-constants td:nth-child(2) {
+  font:
+    italic 1.18em Georgia,
+    serif;
+  text-align: center;
+}
+@media (max-width: 620px) {
+  header .tools {
+    order: 2;
+    width: 100%;
+    justify-content: start;
+  }
+  header #browse {
+    flex: none;
+    order: 0;
+  }
+  header .modes nav {
+    order: 1;
+  }
+  header .tools #theme {
+    margin-left: auto;
+  }
+  header .tools button:not(#theme) {
+    flex: 1;
+  }
+  #layers {
+    flex-wrap: wrap;
+  }
+  .camera {
+    flex-wrap: wrap;
+  }
+  .dialog-head h2 {
+    font-size: 1.25em;
+  }
+  dialog {
+    padding-inline: 0.85em;
+  }
+  #constants table {
+    font-size: 0.86em;
+  }
+  #formula-pages button {
+    white-space: normal;
+  }
+  .eqs math {
+    font-size: 1.1em;
+  }
+}
+
+#speed-law:not([hidden]) {
+  min-height: 2.55em;
+}
+@media (max-width: 620px) {
+  #speed-law:not([hidden]) {
+    min-height: 4.7em;
+  }
+  header .modes nav {
+    order: 1;
+  }
+  header #browse {
+    order: 0;
+  }
+}
+@media (max-width: 360px) {
+  h1 {
+    font-size: 1.28em;
+  }
+  header #browse {
+    font-size: 0.92em;
+  }
+  #layers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .camera {
+    font-size: 0.84em;
+  }
+}
+.direction-row {
+  display: grid;
+  grid-template-columns: clamp(54px, 4.7vw, 72px) minmax(0, 1fr);
+  gap: 0.85em;
+  align-items: center;
+  margin: 0.55em 0;
+}
+#direction {
+  line-height: 0;
+  color: var(--accent);
+  border-radius: 50%;
+  user-select: none;
+  touch-action: none;
+  cursor: crosshair;
+}
+#direction svg {
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+}
+#direction:hover circle:first-child {
+  stroke: currentColor;
+}
+.direction-row .field {
+  margin: 0.35em 0 0.45em;
+}
+.direction-row .field > span:first-child small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.84em;
+}
+.direction-row .number {
+  width: 39%;
+}
+#tooltip {
+  width: max-content;
+  max-width: min(310px, 88vw);
+  box-shadow: 0 6px 24px #07193022;
+  font-size: 0.94em;
+  line-height: 1.55;
+}
+#tooltip math {
+  font-size: 1.4em;
+  padding: 0.14em 0 0.55em;
+  margin-bottom: 0.55em;
+  border-bottom: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+}
+@media (max-width: 370px) {
+  .direction-row {
+    grid-template-columns: 50px minmax(0, 1fr);
+    gap: 0.5em;
+  }
+  #fields .direction-row .number {
+    width: 40%;
+  }
+  .direction-row .field {
+    font-size: 0.92em;
+  }
+}
+
+#chart {
+  height: clamp(210px, 37vh, 390px);
+  border-radius: 8px;
+  margin-top: 12px;
+  cursor: crosshair;
+  touch-action: none;
+}
+#values {
+  min-height: 3em;
+}
+#charts select {
+  width: 100%;
+}
+</style></head>
+<body>
+<header><h1><svg width="44" height="34" viewBox="0 0 44 34" fill="none"><path d="M2 30Q17 -16 42 27" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-dasharray="43 5 4 5 4"/><circle cx="26" cy="10" r="6" fill="#ed962b" stroke="var(--panel)" stroke-width="2"/></svg>Баллистика</h1>
+<div class="modes"><nav id="presets" aria-label="Быстрый выбор опыта"></nav><button data-open="templates" id="browse">Все опыты <span id="count"></span></button></div>
+<div class="tools"><button data-open="formulas">Формулы</button><button data-open="guide" title="Инструкция" aria-label="Инструкция">Инструкция</button>
+<a id="mac" href="https://github.com/last1r/Ballistics-Simulator/releases/latest/download/ballistics-mac.dmg" title="Скачать для Mac" aria-label="Скачать для Mac" hidden>
+  <svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2v10m-4-4 4 4 4-4M3 13v4h14v-4"/></svg><span>Для Mac</span>
+</a>
+<button id="theme" title="Сменить тему">☾</button></div></header>
+<main>
+<section>
+<div class="bar toolbar">
+<div class="group" id="layers"></div>
+<div class="group camera"><label><input id="follow" type="checkbox">Следить за шаром</label>
+<button id="fit" title="Показать всю траекторию и отключить слежение">Весь полёт</button>
+<button id="out" aria-label="Отдалить">−</button><button id="in" aria-label="Приблизить">+</button></div>
+</div>
+<div class="scene"><canvas id="plot" aria-label="Полёт шара и действующие силы"></canvas></div>
+<div class="bar legend"><div id="legend" class="group"></div><span id="physics-state"></span></div>
+<div id="speed-law" title="Теорема Пифагора. Для вычислений используются неокруглённые проекции." hidden>
+<math aria-label="Модуль скорости"><mi>v</mi><mo>=</mo><msqrt><msubsup><mi>v</mi><mi>x</mi><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>v</mi><mi>y</mi><mn>2</mn></msubsup></msqrt></math>
+<math><mo>=</mo><msqrt><msup><mn id="vx-term"></mn><mn>2</mn></msup><mo>+</mo><msup><mn id="vy-term"></mn><mn>2</mn></msup></msqrt><mo>≈</mo><mn id="speed-result"></mn><mspace width=".3em"/><mtext>м/с</mtext></math>
+</div>
+<div class="metrics"></div>
+<div class="transport"><button class="primary" id="play">▶ Запустить</button><button id="restart" title="Сначала" aria-label="Сначала">↺</button><input id="timeline" type="range" min="0" step="any" value="0" aria-label="Время опыта"><output id="clock" title="Длительность опыта"></output><select id="rate" aria-label="Скорость показа"><option value=".1">0,1×</option><option value=".5">0,5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button data-open="events">События</button><button data-open="data">Графики</button></div>
+<div id="status" role="status"></div>
+</section>
+<div class="conditions">
+<div id="experiment-nav" hidden>
+  <button class="link" id="back-experiment"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10H3m6-6-6 6 6 6"/></svg><span>Вернуться на главную</span></button>
+  <strong id="active-experiment" aria-live="polite"></strong>
+</div>
+<aside>
+<div class="bar"><h2>Условия опыта</h2><button class="link" id="reset" title="Вернуть исходные параметры этого опыта">Сбросить</button></div>
+<nav id="tabs"></nav><div id="fields"></div><div id="error" role="alert"></div>
+<h3>Физика опыта</h3><div id="switches"></div>
+</aside>
+<a class="author" href="https://last1r.github.io/" target="_blank" rel="noopener noreferrer" title="Открыть сайт автора в новой вкладке">
+  <span>by</span> Бабанин Артём
+  <svg aria-hidden="true" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg>
+</a>
+</div>
+</main>
+<dialog id="templates"><nav id="topics" aria-label="Темы опытов"></nav><div id="library"></div></dialog>
+<dialog id="events"><div id="hits"></div></dialog>
+<dialog id="data"><div id="charts"></div><div class="exports"><button id="csv">Траектория CSV</button><button id="imp">Удары CSV</button><button id="png">Сцена PNG</button><button id="json">Сохранить опыт</button><button id="open">Загрузить опыт</button><input id="file" type="file" accept=".json" hidden></div><p role="alert" id="loadError"></p></dialog>
+<dialog id="guide">
+<h3>Первый опыт</h3>
+<p>Выбери опыт сверху или открой «Все опыты». В списке выделен текущий опыт. Повторный выбор сохраняет твои настройки.</p>
+<p>Кнопка «Вернуться на главную» открывает исходный опыт «Бросок». В самом «Броске» эта кнопка скрыта.</p>
+<p><b>Бросок.</b> Введи число с запятой или точкой и нажми Enter. Допустимый диапазон виден при наведении. Отскоки и предел времени настраиваются под высотой. «Сбросить» возвращает исходные условия выбранного опыта.</p>
+<p><b>Направление.</b> Во вкладке «Бросок» поверни стрелку, передвинь ползунок или введи угол от −180° до 180°. При 0° шар летит вправо, при 90° — вверх, при 180° — влево, при −90° — вниз. Чтобы полететь влево и вверх, задай, например, 135°. В опыте «Падение» угол не задаётся. Скорость направлена вниз, а при нуле шар отпускают из состояния покоя.</p>
+<p><b>Шар.</b> Массу можно задать напрямую или получить из плотности. Диаметр и объём связаны. Ввод плотности включает расчёт массы.</p>
+<p><b>Среда.</b> Стартовый опыт проходит в вакууме. Выбери модель или включи одну из сил. Условия планет приближённые. Включение воздуха при нулевой плотности подставляет земную плотность. Отключение обеих сил возвращает вакуум.</p>
+<p><b>Стены.</b> Вкладка «Стены» появляется только в опытах со стенами, например «Удар о стену» и «Две стены». При переносе одной стены с правой стороны на левую или обратно сохраняются расстояние от старта, размеры и отскок. Бросок разворачивается к выбранной стороне. Угол можно изменить во вкладке «Бросок». После включения двух стен их параметры настраиваются независимо. Для каждой задай координату внутренней грани, высоту, толщину и процент сохраняемой нормальной скорости. Для левой стены координата отрицательная.</p>
+<p><b>Сцена.</b> Сетка в метрах, масштаб осей одинаковый. y — высота центра, в показателях h — просвет под шаром. Маленький шар увеличен для видимости. Длина стрелок и сжатие при ударе условны. Включи «Проекции», чтобы увидеть составляющие скорости. Стрелка vₓ направлена по горизонтали, vᵧ — по вертикали. Пунктир соединяет их концы с концом вектора скорости. Если одна проекция равна нулю, вторая стрелка совпадает со стрелкой скорости. Числа в подстановке округлены, модуль вычисляется с полной точностью. Без ветра скорости относительно земли и воздуха совпадают.</p>
+<p>«Весь полёт» помещает в кадр все отскоки и стены. Кнопки + и − меняют масштаб около шара. «Следить за шаром» приближает шар и удерживает его в центре. Перетаскивание сцены отключает слежение. «Сбросить» возвращает настройки выбранного опыта, сохраняя открытую вкладку.</p>
+<label class="page-zoom">Масштаб страницы <select id="scale" aria-label="Масштаб страницы" title="Масштаб страницы"><option value="1">100%</option><option value=".85">85%</option><option value=".95">95%</option><option value="1.1">110%</option><option value="1.25">125%</option></select></label>
+<p>Пробел запускает или ставит на паузу, R возвращает к началу, когда фокус вне элементов управления. «События» переносит к удару. На графиках выбери время касанием, мышью или стрелками. Условия сохраняются без округления в JSON, показания и CSV округлены до сотых.</p>
+</dialog>
+<dialog id="formulas">
+<nav id="formula-pages"><button aria-pressed="true" aria-controls="laws">Законы и расчёты</button><button aria-pressed="false" aria-controls="constants">Константы</button></nav>
+<div id="laws">
+<details open><summary>Бросок и теорема Пифагора</summary>
+<div class="eqs">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>v</mi><mrow><mn>0</mn><mi>x</mi></mrow></msub><mo>&#x0003D;</mo><msub><mi>v</mi><mn>0</mn></msub><mi>cos</mi><mi>&#x003B1;</mi></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>v</mi><mrow><mn>0</mn><mi>y</mi></mrow></msub><mo>&#x0003D;</mo><msub><mi>v</mi><mn>0</mn></msub><mi>sin</mi><mi>&#x003B1;</mi></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>v</mi><mo>&#x0003D;</mo><msqrt><mrow><msubsup><mi>v</mi><mi>x</mi><mn>2</mn></msubsup><mo>&#x0002B;</mo><msubsup><mi>v</mi><mi>y</mi><mn>2</mn></msubsup></mrow></msqrt></mrow></math>
+</div>
+<p>Ось x направлена вправо, y — вверх. Угол отсчитывается от направления вправо. Отметь «Проекции» над сценой. Проекция vₓ отрицательна при движении влево, а vᵧ — при движении вниз. Под сценой показан расчёт модуля скорости по теореме Пифагора. Например, при 3 м/с по горизонтали и 4 м/с по вертикали скорость равна 5 м/с.</p>
+<div class="eqs">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>x</mi><mo>&#x0003D;</mo><msub><mi>v</mi><mrow><mn>0</mn><mi>x</mi></mrow></msub><mi>t</mi></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>h</mi><mo>&#x0003D;</mo><msub><mi>h</mi><mn>0</mn></msub><mo>&#x0002B;</mo><msub><mi>v</mi><mrow><mn>0</mn><mi>y</mi></mrow></msub><mi>t</mi><mo>&#x02212;</mo><mfrac><mrow><mi>g</mi><msup><mi>t</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>v</mi><mi>x</mi></msub><mo>&#x0003D;</mo><msub><mi>v</mi><mrow><mn>0</mn><mi>x</mi></mrow></msub></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>v</mi><mi>y</mi></msub><mo>&#x0003D;</mo><msub><mi>v</mi><mrow><mn>0</mn><mi>y</mi></mrow></msub><mo>&#x02212;</mo><mi>g</mi><mi>t</mi></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>t</mi><mn>1</mn></msub><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>v</mi><mrow><mn>0</mn><mi>y</mi></mrow></msub><mo>&#x0002B;</mo><msqrt><mrow><msubsup><mi>v</mi><mrow><mn>0</mn><mi>y</mi></mrow><mn>2</mn></msubsup><mo>&#x0002B;</mo><mn>2</mn><mi>g</mi><msub><mi>h</mi><mn>0</mn></msub></mrow></msqrt></mrow><mrow><mi>g</mi></mrow></mfrac></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>h</mi><mrow><mo>max</mo></mrow></msub><mo>&#x0003D;</mo><msub><mi>h</mi><mn>0</mn></msub><mo>&#x0002B;</mo><mfrac><mrow><mo>max</mo><mo stretchy="false">&#x00028;</mo><mn>0</mn><mo>&#x0002C;</mo><msub><mi>v</mi><mrow><mn>0</mn><mi>y</mi></mrow></msub><msup><mo stretchy="false">&#x00029;</mo><mn>2</mn></msup></mrow><mrow><mn>2</mn><mi>g</mi></mrow></mfrac></mrow></math>
+</div>
+<p>В вакууме до первого удара. Время t₁ до земли и максимум предполагают свободный полёт без стен. <a href="https://openstax.org/books/university-physics-volume-1/pages/4-3-projectile-motion">OpenStax · Движение</a></p></details>
+<details><summary>Второй закон Ньютона и сила Архимеда</summary>
+<div class="eqs">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>V</mi><mo>&#x0003D;</mo><mfrac><mrow><mn>4</mn><mi>&#x003C0;</mi><msup><mi>r</mi><mn>3</mn></msup></mrow><mrow><mn>3</mn></mrow></mfrac></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>A</mi><mo>&#x0003D;</mo><mi>&#x003C0;</mi><msup><mi>r</mi><mn>2</mn></msup></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>m</mi><mo>&#x0003D;</mo><msub><mi>&#x003C1;</mi><mi>s</mi></msub><mi>V</mi></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>F</mi><mrow><mrow><mi mathvariant="normal">т</mi><mi mathvariant="normal">я</mi><mi mathvariant="normal">ж</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mi>m</mi><mi>g</mi><mtext>&#x000A0;</mtext><mo>&#x02193;</mo></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>F</mi><mrow><mrow><mi mathvariant="normal">А</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mi>&#x003C1;</mi><mi>V</mi><mi>g</mi><mtext>&#x000A0;</mtext><mo>&#x02191;</mo></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>a</mi><mi>x</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>F</mi><mrow><mrow><mi mathvariant="normal">с</mi></mrow><mi>x</mi></mrow></msub></mrow><mrow><mi>m</mi></mrow></mfrac></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>a</mi><mi>y</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><msub><mi>F</mi><mrow><mrow><mi mathvariant="normal">с</mi></mrow><mi>y</mi></mrow></msub><mo>&#x0002B;</mo><msub><mi>F</mi><mrow><mrow><mi mathvariant="normal">А</mi></mrow></mrow></msub></mrow><mrow><mi>m</mi></mrow></mfrac><mo>&#x02212;</mo><mi>g</mi></mrow></math>
+</div>
+<p>ρₛ — плотность шара, ρ — плотность среды. Fс — сопротивление. При выключении соответствующей силы её вклад равен нулю. После броска отдельной движущей силы нет. <a href="https://openstax.org/books/university-physics-volume-1/pages/14-4-archimedes-principle-and-buoyancy">OpenStax · Плавучесть</a></p></details>
+<details><summary>Ветер и три модели сопротивления</summary>
+<div class="eqs">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover><mi>u</mi><mo stretchy="true">&#x02192;</mo></mover><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><msub><mi>v</mi><mi>x</mi></msub><mo>&#x02212;</mo><mi>w</mi><mo>&#x0002C;</mo><msub><mi>v</mi><mi>y</mi></msub><mo stretchy="false">&#x00029;</mo></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow><mo>&#x0003D;</mo><mfrac><mrow><mn>2</mn><mi>&#x003C1;</mi><mi>r</mi><mo>&#x0007C;</mo><mover><mi>u</mi><mo stretchy="true">&#x02192;</mo></mover><mo>&#x0007C;</mo></mrow><mrow><mi>&#x003BC;</mi></mrow></mfrac></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mover><mi>F</mi><mo stretchy="true">&#x02192;</mo></mover><mrow><mrow><mi mathvariant="normal">с</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mi>b</mi><mover><mi>u</mi><mo stretchy="true">&#x02192;</mo></mover></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mover><mi>F</mi><mo stretchy="true">&#x02192;</mo></mover><mrow><mrow><mi mathvariant="normal">с</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mo>&#x02212;</mo><mfrac><mrow><mi>&#x003C1;</mi><msub><mi>C</mi><mi>D</mi></msub><mi>A</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo stretchy="false">&#x0007C;</mo><mover><mi>u</mi><mo stretchy="true">&#x02192;</mo></mover><mo stretchy="false">&#x0007C;</mo><mover><mi>u</mi><mo stretchy="true">&#x02192;</mo></mover></mrow></math>
+</div>
+<p>w — ветер по горизонтали, μ — динамическая вязкость. В линейной модели b задаётся вручную. В квадратичной Cᴅ постоянен. Для сферы при Re &gt; 0 используется зависимость Моррисон.</p>
+<div class="eqs">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>s</mi><mo>&#x0003D;</mo><mfrac><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow></mrow><mrow><mn>5</mn></mrow></mfrac></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>q</mi><mo>&#x0003D;</mo><mfrac><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow></mrow><mrow><mn>263000</mn></mrow></mfrac></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>z</mi><mo>&#x0003D;</mo><mfrac><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow></mrow><mrow><msup><mn>10</mn><mn>6</mn></msup></mrow></mfrac></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>C</mi><mi>D</mi></msub><mo>&#x0003D;</mo><mfrac><mrow><mn>24</mn></mrow><mrow><mrow><mi mathvariant="normal">R</mi><mi mathvariant="normal">e</mi></mrow></mrow></mfrac><mo>&#x0002B;</mo><mfrac><mrow><mn>2</mn><mrow><mo>&#x0002C;</mo></mrow><mn>6</mn><mi>s</mi></mrow><mrow><mn>1</mn><mo>&#x0002B;</mo><msup><mi>s</mi><mrow><mn>1</mn><mrow><mo>&#x0002C;</mo></mrow><mn>52</mn></mrow></msup></mrow></mfrac><mo>&#x0002B;</mo><mfrac><mrow><mn>411</mn><msup><mi>q</mi><mrow><mn>0</mn><mrow><mo>&#x0002C;</mo></mrow><mn>06</mn></mrow></msup></mrow><mrow><mn>1000</mn><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><msup><mi>q</mi><mn>8</mn></msup><mo stretchy="false">&#x00029;</mo></mrow></mfrac><mo>&#x0002B;</mo><mfrac><mrow><mi>z</mi></mrow><mrow><mn>4</mn><mo>&#x0002B;</mo><mn>4</mn><mi>z</mi></mrow></mfrac></mrow></math>
+</div>
+<p>При отсутствии относительного движения сопротивление равно нулю. При Re выше 10⁶ точность зависимости не гарантируется. <a href="https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/drag-equation/">NASA · Сопротивление</a> · <a href="https://pages.mtu.edu/~fmorriso/DataCorrelationForSphereDrag2016.pdf">Моррисон · Сфера</a></p></details>
+<details><summary>Столкновения, импульс и энергия</summary>
+<div class="eqs">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>v</mi><mi>n</mi></msub><mo>&#x0003D;</mo><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mi>&#x000B7;</mi><mover><mi>n</mi><mo stretchy="true">&#x02192;</mo></mover></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msup><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mi>&#x02032;</mi></msup><mo>&#x0003D;</mo><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mo>&#x02212;</mo><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>e</mi><mo stretchy="false">&#x00029;</mo><msub><mi>v</mi><mi>n</mi></msub><mover><mi>n</mi><mo stretchy="true">&#x02192;</mo></mover></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>J</mi><mo>&#x0003D;</mo><mi>m</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x0002B;</mo><mi>e</mi><mo stretchy="false">&#x00029;</mo><mo stretchy="false">&#x0007C;</mo><msub><mi>v</mi><mi>n</mi></msub><mo stretchy="false">&#x0007C;</mo></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mi>E</mi><mrow><mrow><mi mathvariant="normal">п</mi><mi mathvariant="normal">о</mi><mi mathvariant="normal">т</mi><mi mathvariant="normal">е</mi><mi mathvariant="normal">р</mi><mi mathvariant="normal">ь</mi></mrow></mrow></msub><mo>&#x0003D;</mo><mfrac><mrow><mi>m</mi><mo stretchy="false">&#x00028;</mo><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mn>2</mn></msup><mo stretchy="false">&#x00029;</mo><msubsup><mi>v</mi><mi>n</mi><mn>2</mn></msubsup></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>K</mi><mo>&#x0003D;</mo><mfrac><mrow><mi>m</mi><msup><mi>v</mi><mn>2</mn></msup></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>U</mi><mo>&#x0003D;</mo><mi>m</mi><mi>g</mi><mi>h</mi></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>E</mi><mo>&#x0003D;</mo><mi>K</mi><mo>&#x0002B;</mo><mi>U</mi></mrow></math>
+</div>
+<p>n — единичная внешняя нормаль в точке контакта. При ударе о землю vᵧ′ = −e vᵧ, о боковую грань vₓ′ = −e vₓ. При 70 % сохраняется 70 % нормальной скорости и 49 % соответствующей энергии. Касательная скорость сохраняется. Нуль гравитационной энергии выбран при касании земли. Сумма K + U может меняться из-за среды и ударов.</p></details>
+<details><summary>Метод расчёта и границы модели</summary>
+<p>Ускорение свободного падения и свойства среды постоянны по высоте. Для линейной силы при λ = b/m и постоянном векторе a₀ = (0, Fₐ/m − g) используется точное решение при λ &gt; 0.</p>
+<div class="eqs">
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x003BB;</mi><mo>&#x0003D;</mo><mfrac><mi>b</mi><mi>m</mi></mfrac></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><msub><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mo>&#x0221E;</mo></msub><mo>&#x0003D;</mo><mo stretchy="false">&#x00028;</mo><mi>w</mi><mo>&#x0002C;</mo><mn>0</mn><mo stretchy="false">&#x00029;</mo><mo>&#x0002B;</mo><mfrac><mrow><msub><mover><mi>a</mi><mo stretchy="true">&#x02192;</mo></mover><mn>0</mn></msub></mrow><mrow><mi>&#x003BB;</mi></mrow></mfrac></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mo stretchy="false">&#x00028;</mo><mi>t</mi><mo stretchy="false">&#x00029;</mo><mo>&#x0003D;</mo><msub><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mo>&#x0221E;</mo></msub><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><msub><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mn>0</mn></msub><mo>&#x02212;</mo><msub><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mo>&#x0221E;</mo></msub><mo stretchy="false">&#x00029;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>&#x003BB;</mi><mi>t</mi></mrow></msup></mrow></math>
+<math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><mrow><mi>&#x00394;</mi><mover><mi>r</mi><mo stretchy="true">&#x02192;</mo></mover><mo>&#x0003D;</mo><msub><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mo>&#x0221E;</mo></msub><mi>t</mi><mo>&#x0002B;</mo><mo stretchy="false">&#x00028;</mo><msub><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mn>0</mn></msub><mo>&#x02212;</mo><msub><mover><mi>v</mi><mo stretchy="true">&#x02192;</mo></mover><mo>&#x0221E;</mo></msub><mo stretchy="false">&#x00029;</mo><mfrac><mrow><mn>1</mn><mo>&#x02212;</mo><msup><mi>e</mi><mrow><mo>&#x02212;</mo><mi>&#x003BB;</mi><mi>t</mi></mrow></msup></mrow><mrow><mi>&#x003BB;</mi></mrow></mfrac></mrow></math>
+</div>
+<p>Без сопротивления ускорение постоянно. Остальные модели используют метод Рунге — Кутты четвёртого порядка с уменьшением шага при сильном сопротивлении. Удар мгновенный, без трения, вращения, разрушения и длительного контакта. При отключённых отскоках расчёт заканчивается на земле с нулевой вертикальной скоростью. Пределы составляют 120 с, 300 ударов или 20 000 точек. Затухающие отскоки ниже 0,02 м/с по вертикали прекращаются.</p></details>
+</div>
+<div id="constants" hidden>
+<h3>Сейчас в опыте</h3>
+<p>Значения меняются вместе с настройками. Прочерк означает, что величина в этом режиме не используется.</p>
+<table><thead><tr><th>Величина</th><th>Обозначение</th><th>Значение</th></tr></thead><tbody id="live-constants"></tbody></table>
+<h3>Значения для выбора среды</h3>
+<table><thead><tr><th>Тело</th><th>g, м/с²</th><th>ρ, г/м³</th><th>μ, мкПа·с</th></tr></thead><tbody id="planet-data"></tbody></table>
+<p>Для планет-гигантов используется только ускорение свободного падения на условном уровне. Атмосфера и твёрдая поверхность этих планет не моделируются. У Луны и Меркурия принято приближение вакуума. Значения плотности и вязкости газов ориентировочные.</p>
+<p>Значения g сверены с <a href="https://ssd.jpl.nasa.gov/planets/phys_par.html" target="_blank" rel="noopener">таблицей NASA JPL</a>. Числа на экране округлены до сотых. Для вычислений используется полная точность.</p>
+</div>
+</dialog>
+
+<div id="tooltip" role="tooltip" hidden></div>
+<template id="law-drag-linear">
+  <math display="block"><msub><mi>F</mi><mtext>сопр</mtext></msub><mo>=</mo><mi>b</mi><mo>·</mo><mi>u</mi></math>
+</template>
+<template id="law-drag-square">
+  <math display="block">
+    <msub><mi>F</mi><mtext>сопр</mtext></msub><mo>=</mo>
+    <mfrac><mn>1</mn><mn>2</mn></mfrac><mo>·</mo><mi>ρ</mi><mo>·</mo>
+    <msub><mi>C</mi><mi>D</mi></msub><mo>·</mo><mi>A</mi><mo>·</mo><msup><mi>u</mi><mn>2</mn></msup>
+  </math>
+</template>
+<template id="law-archimedes">
+  <math display="block"><msub><mi>F</mi><mtext>А</mtext></msub><mo>=</mo><mi>ρ</mi><mo>·</mo><mi>V</mi><mo>·</mo><mi>g</mi></math>
+</template>
+<template id="law-bounce">
+  <math display="block">
+    <msub><mi>v</mi><mrow><mi>y</mi><mo>,</mo><mtext>после</mtext></mrow></msub>
+    <mo>=</mo><mo>−</mo><mi>e</mi><mo>·</mo>
+    <msub><mi>v</mi><mrow><mi>y</mi><mo>,</mo><mtext>до</mtext></mrow></msub>
+  </math>
+</template>
+<script>
+'use strict';
+/* Plane motion of an unpowered sphere, in SI. h is the gap below the ball.
+   Rows: [t, x, h, vx, vy, dragX, dragY, kinetic, gravitational potential]. */
+const Physics = (() => {
+  'use strict';
+  const limits = Object.freeze({
+    speed: [0, 100],
+    angle: [-180, 180],
+    height: [0, 200],
+    radius: [0.005, 0.5],
+    mass: [0.001, 100],
+    gravity: [0.1, 30],
+    density: [0, 100],
+    viscosity: [1e-6, 0.001],
+    wind: [-50, 50],
+    linear_b: [0, 10],
+    cd: [0, 3],
+    mode: [0, 3],
+    restitution: [0, 1],
+    max_bounces: [1, 50],
+    wall_x: [0.01, 300],
+    wall_height: [0.01, 200],
+    wall_thickness: [0.01, 10],
+    wall_restitution: [0, 1],
+    wall_left_x: [-300, -0.01],
+    wall_left_height: [0.01, 200],
+    wall_left_thickness: [0.01, 10],
+    wall_left_restitution: [0, 1],
+    max_time: [1, 120],
+  });
+  const labels = {
+    speed: 'Начальная скорость',
+    angle: 'Угол',
+    height: 'Высота',
+    radius: 'Радиус',
+    mass: 'Масса',
+    gravity: 'Ускорение свободного падения',
+    density: 'Плотность среды',
+    viscosity: 'Вязкость',
+    wind: 'Скорость ветра',
+    linear_b: 'Коэффициент b',
+    cd: 'Коэффициент сопротивления',
+    mode: 'Модель среды',
+    restitution: 'Коэффициент отскока',
+    max_bounces: 'Число отскоков',
+    wall_x: 'Положение правой стены',
+    wall_height: 'Высота правой стены',
+    wall_thickness: 'Толщина правой стены',
+    wall_restitution: 'Отскок от правой стены',
+    wall_left_x: 'Положение левой стены',
+    wall_left_height: 'Высота левой стены',
+    wall_left_thickness: 'Толщина левой стены',
+    wall_left_restitution: 'Отскок от левой стены',
+    max_time: 'Время расчёта',
+  };
+
+  function validate(p) {
+    for (const [k, [min, max]] of Object.entries(limits)) {
+      if (!Number.isFinite(p[k]) || p[k] < min || p[k] > max)
+        throw new Error('Вне допустимых границ. Проверь поле «' + labels[k] + '».');
+    }
+    if (!Number.isInteger(p.max_bounces)) throw new Error('Число отскоков должно быть целым.');
+    if (!Number.isInteger(p.mode)) throw new Error('Выбери модель среды из списка.');
+    for (const k of [
+      'drag_enabled',
+      'buoyancy_enabled',
+      'bounce_enabled',
+      'wall_enabled',
+      'wall_left_enabled',
+    ])
+      if (typeof p[k] !== 'boolean') throw new Error('Проверь значения переключателей.');
+    if (p.wall_enabled && p.wall_x <= p.radius)
+      throw new Error('Отодвинь правую стену от центра шара дальше его радиуса.');
+    if (p.wall_left_enabled && -p.wall_left_x <= p.radius)
+      throw new Error('Отодвинь левую стену от центра шара дальше его радиуса.');
+  }
+
+  // Morrison correlation, with the negative powers in the third term cancelled.
+  function sphereCd(re) {
+    if (re <= 0) return 0;
+    const q = re / 263000;
+    return (
+      24 / re +
+      (2.6 * (re / 5)) / (1 + (re / 5) ** 1.52) +
+      (0.411 * q ** 0.06) / (1 + q ** 8) +
+      (0.25 * re) / (1e6 + re)
+    );
+  }
+
+  function forces(p, vx, vy) {
+    const rho = p.mode === 3 ? 0 : p.density;
+    const area = Math.PI * p.radius * p.radius;
+    const buoyancy = p.buoyancy_enabled ? rho * area * ((4 * p.radius) / 3) * p.gravity : 0;
+    const ux = vx - p.wind,
+      speed = Math.hypot(ux, vy);
+    const re = (rho * speed * 2 * p.radius) / p.viscosity;
+    if (!p.drag_enabled || !rho) return { dx: 0, dy: 0, buoyancy, re, cd: 0 };
+    const cd = p.mode === 1 ? sphereCd(re) : p.mode === 2 ? p.cd : 0;
+    const factor = p.mode === 0 ? p.linear_b : 0.5 * rho * cd * area * speed;
+    return { dx: -factor * ux || 0, dy: -factor * vy || 0, buoyancy, re, cd };
+  }
+
+  function row(p, t, x, h, vx, vy) {
+    const { dx, dy } = forces(p, vx, vy);
+    return [t, x, h, vx, vy, dx, dy, 0.5 * p.mass * (vx * vx + vy * vy), p.mass * p.gravity * h];
+  }
+
+  function motion(p) {
+    const mode = p.drag_enabled && p.density ? p.mode : 3;
+    const a = forces(p, 0, 0).buoyancy / p.mass - p.gravity;
+    const b = mode === 0 ? p.linear_b / p.mass : 0;
+    const quadratic = mode === 1 || mode === 2;
+    const k = (0.5 * p.density * Math.PI * p.radius * p.radius) / p.mass;
+    function acceleration(vx, vy) {
+      const { dx, dy } = forces(p, vx, vy);
+      return [dx / p.mass, a + dy / p.mass];
+    }
+    function stepSize(s) {
+      const [, , , vx, vy, dx, dy] = s;
+      const base = 1 / 80;
+      if (!quadratic && !b) return base;
+      // Resolve the drag relaxation time even for a very light, large sphere.
+      // At terminal velocity the state is stationary in velocity space.
+      const speed = Math.hypot(vx - p.wind, vy);
+      const rate =
+        b ||
+        Math.max(
+          speed ? Math.hypot(dx, dy) / (p.mass * speed) : 0,
+          Math.sqrt(k * (mode === 1 ? 0.5 : p.cd) * Math.abs(a)),
+          mode === 1 ? (6 * Math.PI * p.viscosity * p.radius) / p.mass : 0,
+        );
+      return Math.min(base, 0.025 / rate);
+    }
+    function step(s, dt) {
+      const [t, x, h, vx, vy, dx, dy] = s;
+      const ax = dx / p.mass,
+        ay = dy / p.mass + a;
+      if (!quadratic) {
+        // Exact solution for constant acceleration and linear drag. Evaluate
+        // (1-exp(-z))/z and its integral without cancellation for small z.
+        const z = b * dt,
+          f = z ? -Math.expm1(-z) / z : 1;
+        const g = z < 0.0001 ? 0.5 - z / 6 + (z * z) / 24 : (1 - f) / z;
+        return row(
+          p,
+          t + dt,
+          x + dt * (vx + dt * g * ax),
+          h + dt * (vy + dt * g * ay),
+          vx + dt * f * ax,
+          vy + dt * f * ay,
+        );
+      }
+      const [bx, by] = acceleration(vx + (dt * ax) / 2, vy + (dt * ay) / 2);
+      const [cx, cy] = acceleration(vx + (dt * bx) / 2, vy + (dt * by) / 2);
+      const [ex, ey] = acceleration(vx + dt * cx, vy + dt * cy);
+      return row(
+        p,
+        t + dt,
+        x + vx * dt + (dt * dt * (ax + bx + cx)) / 6,
+        h + vy * dt + (dt * dt * (ay + by + cy)) / 6,
+        vx + (dt * (ax + 2 * bx + 2 * cx + ex)) / 6,
+        vy + (dt * (ay + 2 * by + 2 * cy + ey)) / 6,
+      );
+    }
+    return { step, stepSize, a };
+  }
+
+  /* Continuous collision detection. A cubic Hermite arc connects adjacent
+     states. Its intersections with the offset wall faces and the two rounded
+     top corners are roots of polynomials of degree at most six. Checking only
+     the two endpoints would skip thin walls and grazing impacts. */
+  function evalPoly(c, u) {
+    let v = 0;
+    for (let i = c.length - 1; i >= 0; i--) v = v * u + c[i];
+    return v;
+  }
+  function roots(c) {
+    let n = c.length - 1;
+    while (n && Math.abs(c[n]) < 1e-16) n--;
+    if (!n) return [];
+    if (n === 1) {
+      const r = -c[0] / c[1];
+      return r > 0 && r <= 1 + 1e-12 ? [Math.min(r, 1)] : [];
+    }
+    // Derivative roots split the domain into monotone intervals.
+    const d = c.slice(1, n + 1).map((v, i) => v * (i + 1));
+    const breaks = [...roots(d), 1],
+      result = [];
+    let left = 0,
+      fl = c[0];
+    for (const right of breaks) {
+      const fr = evalPoly(c, right);
+      if (fl * fr < 0) {
+        let lo = left,
+          hi = right;
+        for (let i = 0; i < 48; i++) {
+          const mid = (lo + hi) / 2;
+          if (fl * evalPoly(c, mid) > 0) lo = mid;
+          else hi = mid;
+        }
+        result.push((lo + hi) / 2);
+      } else if (fr === 0) result.push(right);
+      left = right;
+      fl = fr;
+    }
+    return result;
+  }
+
+  function arc(start, end, v0, v1, dt) {
+    const d = end - start;
+    return [start, dt * v0, 3 * d - dt * (2 * v0 + v1), dt * (v0 + v1) - 2 * d];
+  }
+  function shift(c, offset) {
+    return [c[0] - offset, c[1], c[2], c[3]];
+  }
+  function walls(p) {
+    const list = [];
+    if (p.wall_enabled)
+      list.push({
+        kind: 'right',
+        left: p.wall_x,
+        right: p.wall_x + p.wall_thickness,
+        height: p.wall_height,
+        e: p.wall_restitution,
+      });
+    if (p.wall_left_enabled)
+      list.push({
+        kind: 'left',
+        left: p.wall_left_x - p.wall_left_thickness,
+        right: p.wall_left_x,
+        height: p.wall_left_height,
+        e: p.wall_left_restitution,
+      });
+    return list;
+  }
+
+  function firstHit(a, b, solids, r) {
+    const dt = b[0] - a[0];
+    // Convex hull of the four Bézier control points bounds the whole arc.
+    const hMin = Math.min(a[2], b[2], a[2] + (dt * a[4]) / 3, b[2] - (dt * b[4]) / 3);
+    if (hMin > 0 && !solids.length) return null;
+    const xMin = Math.min(a[1], b[1], a[1] + (dt * a[3]) / 3, b[1] - (dt * b[3]) / 3);
+    const xMax = Math.max(a[1], b[1], a[1] + (dt * a[3]) / 3, b[1] - (dt * b[3]) / 3);
+    const x = arc(a[1], b[1], a[3], b[3], dt),
+      h = arc(a[2], b[2], a[4], b[4], dt);
+    let hit = null;
+    function consider(u, wall, nx, ny) {
+      if (hit && u >= hit.u) return;
+      const vx = x[1] + u * (2 * x[2] + 3 * u * x[3]),
+        vy = h[1] + u * (2 * h[2] + 3 * u * h[3]);
+      if (vx * nx + vy * ny < 0) hit = { u, wall, nx, ny };
+    }
+    for (const wall of solids) {
+      const { left, right, height } = wall;
+      if (xMax < left - r || xMin > right + r || hMin > height) continue;
+      for (const u of roots(shift(h, height))) {
+        const pos = evalPoly(x, u);
+        if (pos >= left && pos <= right) consider(u, wall, 0, 1);
+      }
+      for (const sign of [-1, 1]) {
+        const edge = sign < 0 ? left : right;
+        for (const u of roots(shift(x, edge + sign * r))) {
+          if (evalPoly(h, u) + r <= height) consider(u, wall, sign, 0);
+        }
+        const xc = shift(x, edge),
+          yc = shift(h, height - r);
+        const ds = new Array(7).fill(0);
+        for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) ds[i + j] += xc[i] * xc[j] + yc[i] * yc[j];
+        ds[0] -= r * r;
+        for (const u of roots(ds)) {
+          const dx = evalPoly(xc, u),
+            dy = evalPoly(yc, u);
+          if (sign * dx >= 0 && dy >= 0) consider(u, wall, dx / r, dy / r);
+        }
+      }
+    }
+    if (hMin <= 0) for (const u of roots(h)) consider(u, null, 0, 1);
+    return hit;
+  }
+
+  function contact(p, step, a, dt, hit) {
+    const { wall } = hit;
+    let { nx, ny } = hit;
+    // Refine against the integrator itself, then snap only rounding error.
+    let tau = dt * hit.u,
+      s,
+      gap;
+    for (let i = 0; i < 5; i++) {
+      s = step(a, tau);
+      if (wall) {
+        const dx = s[1] - Math.min(wall.right, Math.max(wall.left, s[1]));
+        const dy = Math.max(0, s[2] + p.radius - wall.height);
+        const length = Math.hypot(dx, dy);
+        if (length > 0) {
+          nx = dx / length;
+          ny = dy / length;
+        }
+        gap = length - p.radius;
+      } else gap = s[2];
+      const vn = s[3] * nx + s[4] * ny;
+      if (Math.abs(gap) < 1e-12 || vn >= 0) break;
+      tau = Math.min(dt, Math.max(0, tau - gap / vn));
+    }
+    const x = s[1] - gap * nx,
+      h = Math.max(0, s[2] - gap * ny);
+    return { normal: [nx, ny], before: row(p, s[0], x, h, s[3], s[4]), wall };
+  }
+
+  function simulate(input) {
+    validate(input);
+    const p = { ...input },
+      solids = walls(p);
+    const { step, stepSize, a } = motion(p);
+    const angle = (p.angle * Math.PI) / 180;
+    const vx = Math.abs(p.angle) === 90 ? 0 : p.speed * Math.cos(angle);
+    const vy = Math.abs(p.angle) === 180 ? 0 : p.speed * Math.sin(angle);
+    let s = row(p, 0, 0, p.height, vx, vy);
+    const rows = [s],
+      impacts = [],
+      warnings = [];
+    let peak = s[2],
+      maxRelativeSpeed = 0,
+      bounces = 0,
+      reason = '';
+    function record(next) {
+      rows.push(next);
+      peak = Math.max(peak, next[2]);
+      s = next;
+    }
+    function reflect(wall, normal) {
+      const [nx, ny] = normal;
+      const vn = s[3] * nx + s[4] * ny;
+      const before = s;
+      let e = wall ? wall.e : p.restitution;
+      if (!wall) {
+        if (!p.bounce_enabled) reason = 'Шар коснулся земли';
+        else if (bounces >= p.max_bounces) reason = 'Достигнут предел отскоков от земли';
+        else if (e === 0 || (e < 1 && -e * vn < 0.02 && a < 0)) reason = 'Отскоки завершились';
+        if (reason) e = 0;
+        else bounces++;
+      }
+      const dv = -(1 + e) * vn;
+      const after = row(p, s[0], s[1], s[2], s[3] + dv * nx, s[4] + dv * ny);
+      record(after);
+      impacts.push({
+        t: s[0],
+        kind: wall ? wall.kind : 'ground',
+        normal,
+        before,
+        after,
+        loss: 0.5 * p.mass * (1 - e * e) * vn * vn,
+        impulse: p.mass * dv,
+      });
+      if (wall) {
+        const an = (nx * s[5]) / p.mass + ny * (s[6] / p.mass + a);
+        if (an < 0 && (e === 0 || (e < 1 && -e * vn < 1e-4)))
+          reason = 'Шар прижат к стене. Длительный контакт не моделируется';
+      }
+    }
+
+    if (p.height === 0) {
+      if (vy < 0) reflect(null, [0, 1]);
+      else if (vy === 0 && a <= 0) reason = 'Шар уже на земле. Увеличь высоту или угол броска';
+    }
+    while (!reason && s[0] < p.max_time) {
+      if (impacts.length >= 300) {
+        reason = 'Предел расчёта — 300 столкновений';
+        break;
+      }
+      if (rows.length >= 20000) {
+        reason = 'Предел расчёта для этих параметров. Показан первый участок движения';
+        break;
+      }
+      if (s[2] >= 10000 || Math.abs(s[1]) >= 20000) {
+        reason = 'Шар вышел за пределы области расчёта';
+        break;
+      }
+
+      const dt = Math.min(stepSize(s), p.max_time - s[0]);
+      const next = step(s, dt);
+      const hit = firstHit(s, next, solids, p.radius);
+      const event = hit && contact(p, step, s, dt, hit);
+      const end = event ? event.before : next;
+      // Preserve the actual apex in both sampled graphs and reported height.
+      if (s[4] > 0 && end[4] < 0) {
+        let lo = 0,
+          hi = end[0] - s[0];
+        for (let i = 0; i < 36; i++) {
+          const mid = (lo + hi) / 2;
+          if (step(s, mid)[4] > 0) lo = mid;
+          else hi = mid;
+        }
+        record(step(s, (lo + hi) / 2));
+      }
+      record(end);
+      if (event) {
+        reflect(event.wall, event.normal);
+        // Coincident impacts on a vertical wall and the floor are orthogonal.
+        if (event.wall && s[2] <= 1e-11 && s[4] < 0) reflect(null, [0, 1]);
+      }
+    }
+
+    if (!reason) reason = 'Достигнут предел времени расчёта';
+    if (p.mode !== 3 && p.density) {
+      if (p.buoyancy_enabled && a >= 0)
+        warnings.push('Плотность шара не выше плотности среды. Возможно всплытие или зависание.');
+      if (p.drag_enabled) {
+        for (const q of rows)
+          maxRelativeSpeed = Math.max(maxRelativeSpeed, Math.hypot(q[3] - p.wind, q[4]));
+        const re = (p.density * maxRelativeSpeed * 2 * p.radius) / p.viscosity;
+        if (p.mode === 0 && re > 1)
+          warnings.push('При Re > 1 линейное сопротивление служит учебным приближением.');
+        if (p.mode === 1 && re > 1e6)
+          warnings.push('При Re > 10⁶ модель «Сфера» выходит за рекомендованный диапазон.');
+      }
+    }
+    if (peak > 500) warnings.push('На большой высоте плотность среды и ускорение g приняты постоянными.');
+    return { params: p, rows, impacts, duration: s[0], peak, reason, warnings };
+  }
+
+  function sample(flight, t) {
+    const { params, rows } = flight;
+    if (t < 0) return rows[0];
+    // Upper bound gives the post-impact state even for simultaneous contacts.
+    let lo = 0,
+      hi = rows.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >>> 1;
+      if (rows[mid][0] <= t) lo = mid + 1;
+      else hi = mid;
+    }
+    const s = rows[Math.max(0, lo - 1)];
+    if (lo === rows.length || t === s[0]) return s;
+    return motion(params).step(s, t - s[0]);
+  }
+
+  return { limits, validate, simulate, sample, forces, sphereCd };
+})();
+if (typeof module !== 'undefined' && module.exports) module.exports = Physics;
+
+function surface(el) {
+  const { clientWidth: w, clientHeight: h } = el,
+    d = devicePixelRatio || 1;
+  if (el.width !== Math.round(w * d) || el.height !== Math.round(h * d)) {
+    el.width = Math.round(w * d);
+    el.height = Math.round(h * d);
+  }
+  const c = el.getContext('2d'),
+    css = getComputedStyle(el),
+    color = (k) => css.getPropertyValue('--' + k).trim();
+  c.setTransform(d, 0, 0, d, 0, 0);
+  c.fillStyle = color('plot');
+  c.fillRect(0, 0, w, h);
+  function line(points, k, width = 1, dash = []) {
+    c.strokeStyle = color(k);
+    c.lineWidth = width;
+    c.setLineDash(dash);
+    c.beginPath();
+    points.forEach(([x, y], i) => (i ? c.lineTo(x, y) : c.moveTo(x, y)));
+    c.stroke();
+    c.setLineDash([]);
+  }
+  function text(s, x, y, k = 'muted', align = 'center', size = 11, bold = false) {
+    c.font = (bold ? '600 ' : '') + size + 'px system-ui';
+    c.textAlign = align;
+    c.lineJoin = 'round';
+    c.strokeStyle = color('plot');
+    c.lineWidth = 3;
+    c.strokeText(s, x, y);
+    c.fillStyle = color(k);
+    c.fillText(s, x, y);
+  }
+  return { w, h, c, color, line, text };
+}
+function nice(n) {
+  const p = 10 ** Math.floor(Math.log10(n));
+  return p * ([1, 2, 5, 10].find((v) => v * p >= n) || 10);
+}
+function createScene(el) {
+  // One camera at a time. Fitting cancels both tracking and any dragged offset.
+  let mode = 'fit',
+    manual = null,
+    last,
+    press,
+    bounds,
+    walls,
+    trackZoom = 1;
+  function reset() {
+    mode = 'fit';
+    manual = null;
+    press = null;
+    trackZoom = 1;
+    $('follow').checked = false;
+  }
+  function update() {
+    // Bounds and segment indices change with the experiment, never with animation time.
+    let lo = 0,
+      hi = 0,
+      top = 0;
+    walls = [];
+    for (const f of [flight, reference])
+      if (f) {
+        for (const [, x, h] of f.rows) {
+          lo = Math.min(lo, x);
+          hi = Math.max(hi, x);
+          top = Math.max(top, h);
+        }
+      }
+    for (const k of ['wall_', 'wall_left_'])
+      if (p[k + 'enabled']) {
+        const x = p[k + 'x'],
+          thickness = p[k + 'thickness'],
+          height = p[k + 'height'];
+        const a = x < 0 ? x - thickness : x,
+          b = x < 0 ? x : x + thickness;
+        walls.push([a, b, height]);
+        lo = Math.min(lo, a);
+        hi = Math.max(hi, b);
+        top = Math.max(top, height);
+      }
+    bounds = { lo, hi, top };
+    if (mode === 'manual') reset();
+  }
+  function draw(s = Physics.sample(flight, time)) {
+    const { w, h, c, color, line, text } = surface(el);
+    if (!w || !h || !bounds) return;
+    const r = p.radius,
+      { lo, hi, top } = bounds;
+    const projections = $('velocities').checked && $('pythagoras').checked;
+    // Keep the labels above the highest arc without changing scale during playback.
+    const forceRows = $('forces').checked ? 1 + Number(p.drag_enabled) + Number(p.buoyancy_enabled) : 0;
+    const extraRows = forceRows + Number(p.mode !== 3 && !!p.wind);
+    const topMargin = projections ? Math.min(h * 0.46, 105 + 20 * extraRows) : 57;
+    const fitScale = Math.min(
+      Math.max(1, w - 100) / Math.max(0.4, hi - lo + 2 * r),
+      Math.max(1, h - 48 - topMargin) / Math.max(0.4, top + 2 * r),
+    );
+    const maxScale = (Math.min(w, h) * 0.28) / r;
+    const tracking = mode === 'follow';
+    // Tracking stays close enough to read the vectors even for a long sequence of rebounds.
+    const trackingScale = clamp(
+      Math.max(1.35 * fitScale, Math.min(w, h) / Math.max(2, p.speed * 0.8)) * trackZoom,
+      0.001,
+      maxScale,
+    );
+    const z = tracking ? trackingScale : (manual?.z ?? fitScale);
+    const cx = tracking ? s[1] : (manual?.cx ?? (hi + lo) / 2);
+    const cy = tracking ? s[2] + r : (manual?.cy ?? (h / 2 - 48) / z);
+    last = { cx, cy, z, w, h, fitScale, maxScale };
+    const X = (x) => w / 2 + (x - cx) * z,
+      Y = (y) => h / 2 + (cy - y) * z;
+    const base = clamp(Y(0), 16, h - 28),
+      step = nice(Math.max(0.01, 54 / z));
+    c.fillStyle = color('ground');
+    c.fillRect(0, clamp(Y(0), 0, h), w, h);
+    for (let i = Math.ceil((cx - w / 2 / z) / step); X(i * step) < w; i++) {
+      let x = X(i * step);
+      line(
+        [
+          [x, 0],
+          [x, base],
+        ],
+        i ? 'grid' : 'axis',
+      );
+      if (x > 30 && x < w - 40) text(fmt(i * step), x, base + 19);
+    }
+    for (let i = Math.max(0, Math.ceil((cy - h / 2 / z) / step)); Y(i * step) > 0; i++) {
+      let y = Y(i * step);
+      line(
+        [
+          [0, y],
+          [w, y],
+        ],
+        i ? 'grid' : 'axis',
+        i ? 1 : 1.5,
+      );
+      if (y > 38) text(fmt(i * step), 9, y - 4, 'muted', 'left');
+    }
+    text('y, м', 10, 18, 'ink', 'left');
+    text('x, м', w - 9, base + 19, 'ink', 'right');
+    if ($('trajectory').checked) {
+      // Skip offscreen sub-pixel samples, but retain the last point before each impact.
+      function trace(rows, until, key, width, dash, atBall = false) {
+        c.beginPath();
+        c.strokeStyle = color(key);
+        c.lineWidth = width;
+        c.setLineDash(dash);
+        let px = Infinity,
+          py = Infinity;
+
+        for (let i = 0; i < rows.length; i++) {
+          const q = rows[i];
+          if (q[0] > until) break;
+          const x = X(q[1]),
+            y = Y(q[2] + r);
+          if (
+            Math.abs(x - px) + Math.abs(y - py) < 1.5 &&
+            rows[i + 1] &&
+            rows[i + 1][0] !== q[0] &&
+            rows[i + 1][0] <= until
+          )
+            continue;
+          c.lineTo(x, y);
+          px = x;
+          py = y;
+        }
+        if (atBall) c.lineTo(X(s[1]), Y(s[2] + r));
+        c.stroke();
+        c.setLineDash([]);
+      }
+      if (reference) trace(reference.rows, Infinity, 'ref', 1.8, [2, 5]);
+      // Keep the prediction quieter than the travelled path.
+      c.globalAlpha = walls.length ? 0.35 : 0.63;
+      trace(flight.rows, Infinity, 'speed', 1.65, [5, 6]);
+      c.globalAlpha = 1;
+      trace(flight.rows, time, 'speed', 2.45, [], true);
+    }
+    let x = X(s[1]),
+      y = Y(s[2] + r),
+      R = Math.max(10 + Math.min(7, 28 * r), z * r);
+    if (p.wall_enabled && p.wall_left_enabled)
+      R = Math.min(R, Math.max(1, ((p.wall_x - p.wall_left_x) * z) / 2));
+    // The marker is enlarged at a distance. Blend its offset along the nearest normal,
+    // including the upper corners. This keeps it tangent without sticking to a face.
+    const excess = Math.max(0, R - z * r);
+    const shift = (gap) => excess * Math.exp(-Math.max(0, gap) / Math.max(1, 2.4 * excess));
+    for (const [a, b, height] of walls) {
+      const l = X(a),
+        right = X(b),
+        t = Y(height),
+        width = Math.max(4, right - l);
+      const start = b < 0 ? right - width : l;
+      c.fillStyle = color('axis');
+      c.fillRect(start, t, width, height * z);
+      c.fillStyle = color('ink');
+      c.globalAlpha = 0.44;
+      c.fillRect(b < 0 ? right - 2 : l, t, 2, height * z);
+      c.globalAlpha = 1;
+      const dx = x - clamp(x, l, right),
+        dy = Math.min(0, y - t),
+        distance = Math.hypot(dx, dy);
+      if (distance > 0) {
+        const offset = shift(distance - z * r);
+        x += (dx / distance) * offset;
+        y += (dy / distance) * offset;
+      }
+    }
+    y = Math.min(y - shift(s[2] * z), Y(0) - R);
+    const floor = Y(0),
+      shadow = Math.exp(-Math.max(0, floor - y - R) / (6 * R));
+    if (shadow > 0.01 && floor < h) {
+      c.save();
+      c.fillStyle = color('ink');
+      c.globalAlpha = 0.24 * shadow;
+      c.beginPath();
+      c.ellipse(x, floor + 1, R * (1.55 - 0.55 * shadow), R * 0.2, 0, 0, Math.PI * 2);
+      c.fill();
+      c.restore();
+    }
+    const vx = s[3],
+      vy = s[4],
+      fb = Physics.forces(p, vx, vy).buoyancy;
+    const tags = [];
+    function vector(x0, y0, x1, y1, key, width, head) {
+      const length = Math.hypot(x1 - x0, y1 - y0);
+      if (!length) return;
+      const a = (x1 - x0) / length,
+        b = (y1 - y0) / length;
+      const hx = x1 - a * head,
+        hy = y1 - b * head;
+      line(
+        [
+          [x0, y0],
+          [x1, y1],
+        ],
+        key,
+        width,
+      );
+      line(
+        [
+          [hx + (b * head) / 2, hy - (a * head) / 2],
+          [x1, y1],
+          [hx - (b * head) / 2, hy + (a * head) / 2],
+        ],
+        key,
+        width,
+      );
+    }
+    function velocityLabel(index, px, py) {
+      c.save();
+      c.textAlign = 'left';
+      c.lineJoin = 'round';
+      c.strokeStyle = color('plot');
+      c.lineWidth = 3;
+      c.fillStyle = color('speed');
+      const left = clamp(px - (index ? 7 : 4), 3, w - 19);
+      const baseline = clamp(py + 4, 15, h - 8);
+      c.font = 'italic 17px Georgia, serif';
+      c.strokeText('v', left, baseline);
+      c.fillText('v', left, baseline);
+      if (index) {
+        c.font = 'italic 12px Georgia, serif';
+        c.strokeText(index, left + 8, baseline + 3);
+        c.fillText(index, left + 8, baseline + 3);
+      }
+      c.restore();
+    }
+    function drawProjections(u, v) {
+      // Project the same on-screen tip onto both axes, including after viewport clipping.
+      const dx = u - x,
+        dy = v - y;
+      const sx = Math.sign(dx) || 1,
+        sy = Math.sign(dy) || -1;
+      const showX = Math.abs(dx) > R + 4,
+        showY = Math.abs(dy) > R + 4;
+      if (showX && showY) {
+        line(
+          [
+            [u, y],
+            [u, v],
+            [x, v],
+          ],
+          'speed',
+          1.2,
+          [3, 4],
+        );
+        if (Math.min(Math.abs(dx), Math.abs(dy)) > R + 15)
+          line(
+            [
+              [u - sx * 10, y],
+              [u - sx * 10, y + sy * 10],
+              [u, y + sy * 10],
+            ],
+            'speed',
+            1.2,
+          );
+        const labelX = u + sx * 12;
+        if (labelX > 8 && labelX < w - 8) velocityLabel('', labelX, v);
+        else velocityLabel('', u, v - sy * 15);
+      }
+      // When one component is zero its arrow vanishes and the other coincides with v.
+      if (showX) {
+        if (Math.abs(dy) > 1) vector(x, y, u, y, 'speed', 1.75, 6);
+        velocityLabel('x', u - sx * Math.min(13, (Math.abs(dx) - R) / 2), y - sy * 15);
+      }
+      if (showY) {
+        if (Math.abs(dx) > 1) vector(x, y, x, v, 'speed', 1.75, 6);
+        velocityLabel('y', x - sx * 16, v - sy * Math.min(13, (Math.abs(dy) - R) / 2));
+      }
+    }
+    function arrow(dx, dy, k, label, unit = 'Н', len = 64) {
+      const v = Math.hypot(dx, dy);
+      if (v < 1e-10) {
+        if (k === 'speed') tags.push([k, 'Скорость', '0 м/с']);
+        return;
+      }
+      // Keep vertical forces visible beside a co-directed velocity component.
+      const offset =
+        projections && unit === 'Н' && dx === 0 && dy * vy > 0
+          ? (Math.sign(vx) || 1) * Math.min(6, R / 2)
+          : 0;
+      const x0 = x + offset;
+      const a = dx / v,
+        b = -dy / v,
+        L = Math.min(
+          (k === 'speed'
+            ? len * clamp(v / Math.max(1, p.speed, Math.sqrt(2 * p.gravity * p.height)), 0.18, 1.3)
+            : len) + R,
+          a > 0 ? (w - 4 - x0) / a : a < 0 ? (4 - x0) / a : Infinity,
+          b > 0 ? (h - 4 - y) / b : b < 0 ? (4 - y) / b : Infinity,
+        );
+      const u = x0 + a * L,
+        vv = y + b * L;
+      if (L > R + 4) {
+        if (k === 'speed' && projections) drawProjections(u, vv);
+        vector(x0, y, u, vv, k, 2.4, 8);
+      }
+      tags.push([k, label, unit === 'Н' && v < 0.01 ? fmt(v * 1000) + ' мН' : fmt(v) + ' ' + unit]);
+    }
+    if ($('velocities').checked) {
+      arrow(vx, vy, 'speed', 'Скорость', 'м/с', 82);
+      if (p.mode !== 3 && p.wind) arrow(vx - p.wind, vy, 'relative', 'Отн. воздуха', 'м/с');
+      if ($('pythagoras').checked)
+        tags.push(['speed', '', 'vₓ = ' + fmt(vx) + '   vᵧ = ' + fmt(vy) + ' м/с']);
+    }
+    if ($('forces').checked) {
+      if (time === flight.duration && s[2] === 0 && s[4] === 0)
+        arrow(0, Math.max(0, p.mass * p.gravity - fb), 'contact', 'Опора');
+      arrow(0, -p.mass * p.gravity, 'gravity', 'Тяжесть');
+      arrow(s[5], s[6], 'drag', 'Сопротивление');
+      arrow(0, fb, 'buoyancy', 'Архимед', 'Н', 43);
+    }
+    const ty = clamp(y - 81 - tags.length * 20, projections ? 20 : 34, h - 30 - tags.length * 20);
+    const clearance = projections ? clamp(ty + tags.length * 20 + 81 - y, 0, 100) : 0;
+    const tx = clamp(x + 26 + clearance, 10, w - 212);
+    const symbol = { speed: 'v', relative: 'u', gravity: 'F', drag: 'F', buoyancy: 'F', contact: 'N' };
+    const subscript = { gravity: 'тяж', drag: 'сопр', buoyancy: 'А' };
+    tags.forEach(([k, label, value], i) => {
+      const baseline = ty + i * 20;
+      if (!label) {
+        text(value, tx, baseline, k, 'left', 12);
+        return;
+      }
+      c.textAlign = 'left';
+      c.fillStyle = color(k);
+      c.strokeStyle = color('plot');
+      c.lineWidth = 3.5;
+      let offset = tx;
+      function part(str, font, dy = 0) {
+        c.font = font;
+        c.strokeText(str, offset, baseline + dy);
+        c.fillText(str, offset, baseline + dy);
+        offset += c.measureText(str).width;
+      }
+      part(symbol[k], 'italic 18px Georgia, serif');
+      if (subscript[k]) part(subscript[k], '11px Georgia, serif', 3);
+      part(' = ' + value, '600 13px system-ui');
+    });
+    const hit = flight.impacts.reduce(
+      (nearest, e) => (Math.abs(time - e.t) < (nearest ? Math.abs(time - nearest.t) : 0.045) ? e : nearest),
+      null,
+    );
+    // Deformation is tied to actual surface proximity and normal speed, independent
+    // of frame rate. Rebound speed and the timeline always come from the physical model.
+    let squash = 0;
+    if (hit?.impulse && (hit.kind !== 'ground' || hit.after[4] > 0)) {
+      const [nx, ny] = hit.normal,
+        approach = Math.abs(nx * hit.before[3] + ny * hit.before[4]);
+      const gap = Math.abs(nx * (s[1] - hit.before[1]) + ny * (s[2] - hit.before[2])) * z;
+      const contactWindow = Math.max(0.006, Math.min(0.044, (0.75 * R) / (z * Math.max(approach, 0.05))));
+      const phase = Math.min(1, Math.max(gap / (0.8 * R), Math.abs(time - hit.t) / contactWindow));
+      squash = Math.min(0.18, 0.022 * approach) * Math.cos((phase * Math.PI) / 2) ** 2;
+    }
+    c.save();
+    c.translate(x, y);
+    if (squash) {
+      const rotation = Math.atan2(hit.normal[1], -hit.normal[0]);
+      c.rotate(rotation);
+      c.translate(R * squash, 0);
+      c.scale(1 - squash, 1 + squash * 0.48);
+      c.rotate(-rotation);
+    }
+    const g = c.createRadialGradient(-R * 0.32, -R * 0.39, 0, 0, 0, R);
+    g.addColorStop(0, '#fff2b5');
+    g.addColorStop(0.55, '#ffb239');
+    g.addColorStop(1, '#c86308');
+    c.fillStyle = g;
+    c.beginPath();
+    c.arc(0, 0, R, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+  }
+  function zoom(factor) {
+    if (!last) return;
+    press = null;
+    const q = Physics.sample(flight, time);
+    const z = clamp(last.z * factor, 0.001, last.maxScale);
+    if (mode === 'follow') trackZoom *= z / last.z;
+    else {
+      mode = 'manual';
+      manual = { cx: q[1], cy: q[2] + p.radius, z };
+    }
+    draw();
+  }
+  $('fit').onclick = () => {
+    reset();
+    draw();
+  };
+  $('follow').onchange = () => {
+    if ($('follow').checked) {
+      mode = 'follow';
+      manual = null;
+      press = null;
+      trackZoom = 1;
+    } else reset();
+    draw();
+  };
+  $('out').onclick = () => zoom(0.75);
+  $('in').onclick = () => zoom(4 / 3);
+  el.onwheel = (e) => {
+    e.preventDefault();
+    zoom(Math.exp(clamp(-e.deltaY * 0.002, -0.5, 0.5)));
+  };
+  el.onpointerdown = (e) => {
+    if (e.button !== 0 || !last || !e.isPrimary) return;
+    press = { ...last, x: e.clientX, y: e.clientY, id: e.pointerId };
+    el.setPointerCapture(e.pointerId);
+  };
+  el.onpointermove = (e) => {
+    if (!press || press.id !== e.pointerId) return;
+    const dx = e.clientX - press.x,
+      dy = e.clientY - press.y;
+    if (!press.dragging && Math.hypot(dx, dy) < 5) return;
+    press.dragging = true;
+    const ratio = press.w / el.getBoundingClientRect().width;
+    mode = 'manual';
+    $('follow').checked = false;
+    manual = { z: press.z, cx: press.cx - (dx * ratio) / press.z, cy: press.cy + (dy * ratio) / press.z };
+    draw();
+  };
+  el.onpointerup = el.onpointercancel = el.onlostpointercapture = () => (press = null);
+  return {
+    update,
+    reset,
+    rewind() {
+      if (mode === 'manual') reset();
+    },
+    draw,
+  };
+}
+
+function createCharts(el) {
+  const sets = [
+    ['Скорость', 'м/с', ['Модуль'], (q) => [Math.hypot(q[3], q[4])]],
+    ['Проекции', 'м/с', ['vₓ', 'vᵧ'], (q) => q.slice(3, 5)],
+    ['Высота', 'м', ['Высота'], (q) => [q[2]]],
+    ['Энергия', 'Дж', ['Кинетическая', 'Потенциальная', 'Сумма'], (q) => [q[7], q[8], q[7] + q[8]]],
+    ['Сопротивление', 'Н', ['Сила'], (q) => [Math.hypot(q[5], q[6])]],
+    ['Импульсы ударов', 'Н·с', ['Импульс'], (q) => [q.impulse]],
+  ];
+  el.innerHTML =
+    '<select aria-label="График">' +
+    sets.map((a) => '<option>' + a[0] + '</option>').join('') +
+    '</select><canvas id="chart" tabindex="0" aria-label="График по времени. Стрелки перемещают курсор"></canvas><p id="values"></p><button id="jump">К моменту</button>';
+  const select = el.firstChild,
+    chart = $('chart'),
+    colors = ['speed', 'gravity', 'drag'];
+  let t = 0;
+  function draw() {
+    if (!$('data').open) return;
+    const { w, h, c, line, text, color } = surface(chart),
+      idx = select.selectedIndex,
+      [, unit, labels, get] = sets[idx];
+    const impact = idx === 5,
+      rows = impact ? flight.impacts : flight.rows;
+    const points = rows.map((q) => [impact ? q.t : q[0], ...get(q)]);
+    let lo = 0,
+      hi = 0;
+    for (const [, ...v] of points) {
+      lo = Math.min(lo, ...v);
+      hi = Math.max(hi, ...v);
+    }
+    const step = nice(Math.max(0.01, (hi - lo) / 5));
+    lo = Math.floor(lo / step) * step;
+    hi = Math.max(lo + step, Math.ceil(hi / step) * step);
+    const dur = Math.max(0.01, flight.duration),
+      X = (n) => 74 + (n * (w - 94)) / dur,
+      Y = (v) => h - 34 - ((v - lo) * (h - 64)) / (hi - lo);
+    for (let i = lo; i <= hi + step * 0.01; i += step) {
+      line(
+        [
+          [74, Y(i)],
+          [w - 20, Y(i)],
+        ],
+        i === 0 ? 'axis' : 'grid',
+      );
+      text(fmt(i), 67, Y(i) + 4, 'muted', 'right');
+    }
+    text(unit, 15, 16);
+    text('t, с', w - 16, h - 9);
+    for (let t = 0; t < dur * 0.96; t += nice(Math.max(0.01, (dur * 58) / (w - 94)))) {
+      line(
+        [
+          [X(t), 30],
+          [X(t), h - 34],
+        ],
+        'grid',
+      );
+      text(fmt(t), X(t), h - 10);
+    }
+    if (impact) {
+      for (const [x, v] of points) {
+        line(
+          [
+            [X(x), Y(0)],
+            [X(x), Y(v)],
+          ],
+          'speed',
+          2,
+        );
+        c.fillStyle = color('speed');
+        c.beginPath();
+        c.arc(X(x), Y(v), 3, 0, Math.PI * 2);
+        c.fill();
+      }
+    } else
+      labels.forEach((_, i) =>
+        line(
+          points.map((q) => [X(q[0]), Y(q[i + 1])]),
+          colors[i],
+          2,
+        ),
+      );
+    if (!points.length) {
+      text('В этом опыте нет ударов', w / 2, h / 2);
+      $('values').textContent = '';
+      $('jump').disabled = true;
+      return;
+    }
+    $('jump').disabled = false;
+    if (impact) t = points.reduce((a, b) => (Math.abs(a[0] - t) <= Math.abs(b[0] - t) ? a : b))[0];
+    line(
+      [
+        [X(t), 21],
+        [X(t), h - 34],
+      ],
+      'ink',
+      1,
+      [4, 3],
+    );
+    const values = impact ? points.find((q) => q[0] === t).slice(1) : get(Physics.sample(flight, t));
+    $('values').innerHTML =
+      seconds(t) +
+      ' с · ' +
+      labels
+        .map(
+          (n, i) =>
+            '<b style="color:var(--' + colors[i] + ')">' + n + ' ' + fmt(values[i]) + ' ' + unit + '</b>',
+        )
+        .join(' · ');
+  }
+  chart.onpointermove = chart.onpointerdown = (e) => {
+    t = flight.duration * clamp((e.offsetX - 74) / (chart.clientWidth - 94), 0, 1);
+    draw();
+  };
+  chart.onkeydown = (e) => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+    e.preventDefault();
+    const sign = e.key === 'ArrowRight' ? 1 : -1;
+    if (select.selectedIndex === 5)
+      t =
+        (sign > 0 ? flight.impacts.find((q) => q.t > t) : flight.impacts.findLast((q) => q.t < t))?.t ?? t;
+    else t = clamp(t + (sign * flight.duration) / 100, 0, flight.duration);
+    draw();
+  };
+  $('jump').onclick = () => {
+    $('data').close();
+    seek(t);
+  };
+  select.onchange = draw;
+  new ResizeObserver(draw).observe(chart);
+  return () => {
+    t = time;
+    draw();
+  };
+}
+
+const defaults = {
+  speed: 14,
+  angle: 50,
+  height: 1.5,
+  radius: 0.05,
+  mass: 0.15,
+  gravity: 9.81,
+  density: 1.225,
+  viscosity: 1.81e-5,
+  wind: 0,
+  linear_b: 0.025,
+  cd: 0.47,
+  mode: 3,
+  drag_enabled: false,
+  buoyancy_enabled: false,
+  bounce_enabled: true,
+  restitution: 0.65,
+  max_bounces: 7,
+  wall_enabled: false,
+  wall_x: 6,
+  wall_height: 6,
+  wall_thickness: 0.15,
+  wall_restitution: 0.8,
+  wall_left_enabled: false,
+  wall_left_x: -6,
+  wall_left_height: 6,
+  wall_left_thickness: 0.15,
+  wall_left_restitution: 0.8,
+  max_time: 60,
+};
+const experiments = [
+  [
+    'Бросок',
+    {
+      bounce_enabled: false,
+    },
+    'Какой максимальной высоты достигнет шар?',
+  ],
+  [
+    'Падение',
+    {
+      speed: 0,
+      angle: -90,
+      height: 8,
+      restitution: 0.75,
+    },
+    'До какой высоты поднимется шар после первого отскока?',
+  ],
+  [
+    'Удар о стену',
+    {
+      wall_enabled: true,
+      angle: 20,
+      speed: 10,
+    },
+    'Как изменится скорость по горизонтали при первом ударе о стену?',
+  ],
+  [
+    'Две стены',
+    {
+      wall_enabled: true,
+      wall_left_enabled: true,
+      wall_x: 3.5,
+      wall_left_x: -3.5,
+      wall_height: 4.5,
+      wall_left_height: 4.5,
+      wall_restitution: 0.86,
+      wall_left_restitution: 0.86,
+      speed: 10.5,
+      angle: 30,
+      height: 2,
+      radius: 0.1,
+      restitution: 0.72,
+      max_bounces: 6,
+    },
+    'Как изменится скорость после двух ударов о боковые стены?',
+  ],
+  [
+    'Мяч со стола',
+    {
+      height: 1.2,
+      speed: 3,
+      angle: 0,
+      bounce_enabled: false,
+    },
+    'Как далеко от края стола упадёт мяч?',
+  ],
+  [
+    'Встречный ветер',
+    {
+      mode: 1,
+      drag_enabled: true,
+      wind: -8,
+      mass: 0.045,
+    },
+    'Какова скорость относительно воздуха в начале опыта?',
+  ],
+  [
+    'Лёгкий шар',
+    {
+      mode: 2,
+      buoyancy_enabled: true,
+      drag_enabled: true,
+      mass: 0.008,
+      radius: 0.11,
+      height: 4,
+      speed: 0,
+    },
+    'Какую долю тяжести компенсирует сила Архимеда?',
+  ],
+  [
+    'На Луне',
+    {
+      gravity: 1.62,
+      density: 0,
+      height: 0,
+      speed: 6,
+      angle: 45,
+      bounce_enabled: false,
+    },
+    'Сколько секунд шар будет в полёте до первого касания земли?',
+  ],
+  [
+    'Идеальные отражения',
+    {
+      wall_enabled: true,
+      wall_left_enabled: true,
+      wall_x: 3,
+      wall_left_x: -3,
+      wall_height: 9,
+      wall_left_height: 9,
+      wall_restitution: 1,
+      wall_left_restitution: 1,
+      speed: 12,
+      angle: 14,
+      height: 6,
+      max_bounces: 4,
+    },
+    'Сколько раз шар ударится о стены до первого касания земли?',
+  ],
+  [
+    'Вертикальный бросок',
+    {
+      angle: 90,
+      speed: 12,
+      height: 0,
+      bounce_enabled: false,
+    },
+    'Через сколько секунд шар остановится в верхней точке?',
+  ],
+  [
+    'Два угла, одна дальность',
+    {
+      angle: 30,
+      height: 0,
+      speed: 12,
+      bounce_enabled: false,
+    },
+    'Сравни дальность при 30° и 60°. Изменится ли время полёта?',
+  ],
+  [
+    'Мяч над оградой',
+    {
+      angle: 35,
+      height: 1,
+      speed: 10,
+      wall_enabled: true,
+      wall_height: 2.4,
+      wall_x: 5,
+      wall_thickness: 0.2,
+      bounce_enabled: false,
+    },
+    'Пролетит ли мяч над оградой? Постепенно увеличивай её высоту.',
+  ],
+  [
+    'Скорость падения',
+    {
+      speed: 0,
+      angle: 0,
+      height: 60,
+      mode: 2,
+      drag_enabled: true,
+      radius: 0.08,
+      mass: 0.025,
+      bounce_enabled: false,
+    },
+    'Как меняется скорость к концу падения? Посмотри график скорости.',
+  ],
+  [
+    'Энергия отскока',
+    {
+      height: 4,
+      angle: 0,
+      speed: 0,
+      restitution: 0.5,
+    },
+    'Если после удара остаётся половина скорости, сколько кинетической энергии сохраняется?',
+  ],
+  [
+    'Снос при падении',
+    {
+      height: 12,
+      speed: 0,
+      angle: 0,
+      mode: 0,
+      linear_b: 0.05,
+      drag_enabled: true,
+      mass: 0.04,
+      wind: 4,
+      bounce_enabled: false,
+    },
+    'На сколько метров ветер сместит шар к моменту падения?',
+  ],
+  [
+    'Прыжок на Юпитере',
+    {
+      height: 0,
+      angle: 90,
+      speed: 6,
+      gravity: 24.79,
+      density: 0,
+      bounce_enabled: false,
+    },
+    'Как высоко поднимется шар с такой же начальной скоростью на Земле и на Юпитере?',
+  ],
+];
+if (typeof module !== 'undefined') module.exports = { defaults, experiments };
+
+const $ = (id) => document.getElementById(id),
+  clamp = (n, a, b) => Math.max(a, Math.min(n, b));
+const fmt = (n) => String(Number(n.toFixed(2))).replace('.', ','),
+  seconds = (t) => t.toFixed(2).replace('.', ',');
+const volume = (r) => (4 * Math.PI * r ** 3) / 3;
+const planets = [
+  ['Земля', 9.81, 1.225, 18.1],
+  ['Луна', 1.62, 0, 18.1],
+  ['Марс', 3.71, 0.02, 10],
+  ['Венера', 8.87, 65, 33],
+  ['Меркурий', 3.7, 0, 18.1],
+  ['Юпитер', 24.79, 0, 18.1, true],
+  ['Сатурн', 10.44, 0, 18.1, true],
+  ['Уран', 8.87, 0, 18.1, true],
+  ['Нептун', 11.15, 0, 18.1, true],
+];
+let p,
+  flight,
+  reference,
+  time = 0,
+  frame = 0,
+  last = null,
+  tab = 0,
+  selected = 0,
+  editingLeft = false,
+  singleSide = null,
+  derive = false,
+  rho = 0,
+  airMode = 1;
+function btn(parent, name, fn) {
+  const b = document.createElement('button');
+  b.textContent = name;
+  b.onclick = fn;
+  $(parent).append(b);
+  return b;
+}
+const dropPreset = 1;
+const scene = createScene($('plot'));
+const macExport = window.webkit?.messageHandlers?.saveExperiment;
+$('mac').hidden = !!macExport;
+function pause() {
+  cancelAnimationFrame(frame);
+  frame = 0;
+  last = null;
+  $('play').textContent = '▶ Запустить';
+}
+function tick(now) {
+  let dt = last === null ? 0 : Math.min(0.08, (now - last) / 1000) * +$('rate').value;
+  last = now;
+  while (dt > 0) {
+    const step = Math.min(dt, 0.006);
+    dt -= step;
+    const d = $('slow').checked ? flight.impacts.reduce((v, e) => Math.min(v, Math.abs(e.t - time)), 1) : 1;
+    time += step * (1 - 0.74 * Math.max(0, 1 - d / 0.09) ** 2);
+  }
+  seek(time);
+  if (time >= flight.duration) pause();
+  else frame = requestAnimationFrame(tick);
+}
+$('play').onclick = () => {
+  if (frame) return pause();
+  if (time >= flight.duration) seek(0);
+  $('play').textContent = 'Ⅱ Пауза';
+  frame = requestAnimationFrame(tick);
+};
+$('timeline').oninput = () => {
+  pause();
+  seek(+$('timeline').value);
+};
+$('restart').onclick = () => {
+  pause();
+  scene.rewind();
+  seek(0);
+};
+function seek(t) {
+  time = clamp(t, 0, flight.duration);
+  $('timeline').value = time;
+  const row = Physics.sample(flight, time);
+  const [, x, h, vx, vy] = row;
+  const nums = [fmt(Math.hypot(vx, vy)), fmt(h), fmt(x), seconds(time)];
+  nums.forEach((value, i) => showValue('metric' + i, value));
+  if ($('pythagoras').checked) {
+    // Both components are squared. Show magnitudes here and signed components on the plot.
+    showValue('vx-term', fmt(Math.abs(vx)));
+    showValue('vy-term', fmt(Math.abs(vy)));
+    showValue('speed-result', nums[0]);
+  }
+  scene.draw(row);
+}
+function showValue(id, value) {
+  const node = $(id);
+  if (node.textContent !== value) node.textContent = value;
+}
+let tipOwner;
+function tip(el, msg, law) {
+  el.onfocus = el.onmouseenter = () => {
+    const t = $('tooltip'),
+      r = el.getBoundingClientRect();
+    tipOwner = el;
+    t.replaceChildren();
+    if (law) t.append($(law).content.cloneNode(true));
+    t.append(msg);
+    t.hidden = false;
+    const scale = parseFloat(getComputedStyle(document.body).zoom) || 1;
+    const maxX = innerWidth / scale - t.offsetWidth - 8;
+    t.style.left = clamp((r.right + r.left) / 2 / scale - t.offsetWidth / 2, 6, maxX) + 'px';
+    t.style.top =
+      (r.top / scale > t.offsetHeight + 12 ? r.top / scale - t.offsetHeight - 8 : r.bottom / scale + 6) +
+      'px';
+  };
+  el.onblur = el.onmouseleave = () => {
+    if (tipOwner === el) $('tooltip').hidden = true;
+  };
+  // The model can change while the pointer remains over the same info button.
+  if (tipOwner === el && !$('tooltip').hidden) el.onmouseenter();
+}
+function toggle(parent, key, name, value, fn, help) {
+  const label = document.createElement('label'),
+    input = document.createElement('input');
+  input.type = 'checkbox';
+  input.id = key;
+  input.checked = value;
+  input.onchange = () => {
+    $('tooltip').hidden = true;
+    fn();
+  };
+  label.append(input, name);
+  $(parent).append(label);
+  if (help) tip(label, help);
+}
+for (const [k, n] of Object.entries({
+  trajectory: 'Траектория',
+  forces: 'Силы',
+  velocities: 'Скорость',
+  pythagoras: 'Проекции',
+})) {
+  toggle(
+    'layers',
+    k,
+    n,
+    k !== 'pythagoras',
+    () => {
+      if (k === 'pythagoras' && $(k).checked) $('velocities').checked = true;
+      if (!$('velocities').checked) $('pythagoras').checked = false;
+      paint();
+    },
+    k === 'pythagoras'
+      ? 'Показать составляющие скорости по осям x и y и расчёт по теореме Пифагора.'
+      : k === 'velocities'
+        ? 'Показать стрелку скорости. Значение под сценой вычисляется всегда.'
+        : null,
+  );
+}
+
+document.querySelector('.metrics').innerHTML = ['Скорость', 'Высота', 'Координата x', 'Время']
+  .map(
+    (v, i) =>
+      '<div><small>' +
+      v +
+      '</small><strong><span id="metric' +
+      i +
+      '"></span> <b>' +
+      ['м/с', 'м', 'м', 'с'][i] +
+      '</b></strong></div>',
+  )
+  .join('');
+function paint() {
+  $('speed-law').hidden = !$('pythagoras').checked;
+  $('clock').textContent = seconds(flight.duration) + ' с';
+  $('physics-state').textContent =
+    (p.mode === 3 ? 'Вакуум' : p.wind ? 'Ветер ' + fmt(p.wind) + ' м/с' : 'Без ветра') +
+    '   ·   g = ' +
+    fmt(p.gravity) +
+    ' м/с²';
+  const messages = [...flight.warnings];
+  if (
+    !flight.duration ||
+    (flight.reason.includes('предел') && !flight.reason.includes('отскоков')) ||
+    flight.reason.includes('прижат')
+  )
+    messages.push(flight.reason);
+  $('status').textContent = messages.join(' ');
+
+  const labels = [];
+  if ($('velocities').checked) {
+    labels.push(['speed', 'Скорость']);
+    if (p.mode !== 3 && p.wind) labels.push(['relative', 'Отн. воздуха']);
+  }
+  if ($('forces').checked) {
+    labels.push(['gravity', 'Тяжесть']);
+    if (p.drag_enabled) labels.push(['drag', 'Сопротивление']);
+    if (p.buoyancy_enabled) labels.push(['buoyancy', 'Архимед']);
+  }
+  if (reference && $('trajectory').checked) labels.push(['ref', 'Вакуум']);
+  $('legend').innerHTML = labels
+    .map(([k, n]) => '<span style="--c:var(--' + k + ')">' + n + '</span>')
+    .join('');
+  seek(time);
+}
+function compute(next, compare = $('compare').checked) {
+  Physics.validate(next);
+  const result = Physics.simulate(next);
+  const ref =
+    compare && next.mode !== 3
+      ? Physics.simulate({ ...next, mode: 3, drag_enabled: false, buoyancy_enabled: false })
+      : null;
+  pause();
+  p = next;
+  flight = result;
+  reference = ref;
+  $('timeline').max = flight.duration || 1;
+  $('play').disabled = $('timeline').disabled = !flight.duration;
+  $('compare').checked = !!ref;
+  $('compare').disabled = p.mode === 3;
+  time = 0;
+  scene.update();
+  $('error').textContent = '';
+  sync();
+  paint();
+}
+function change(values, redraw = true) {
+  try {
+    const next = { ...p, ...values };
+    if (derive) {
+      next.mass = rho * volume(next.radius);
+      if (next.mass < 0.001 || next.mass > 100)
+        throw Error('При этой плотности и размере масса вне диапазона от 1 до 100 000 г.');
+    }
+    if (next.mode !== 3 && next.density === 0) throw Error('Для нулевой плотности выбери модель «Вакуум».');
+    compute(next);
+    if (redraw) fields();
+    return true;
+  } catch (e) {
+    $('error').textContent = e.message;
+    sync();
+    return false;
+  }
+}
+const switches = [
+  [
+    'drag_enabled',
+    'Сопротивление воздуха',
+    () => {
+      const mode = p.mode === 3 ? airMode : p.mode;
+      const model = [
+        'Линейная модель. b — коэффициент сопротивления.',
+        'Для сферы коэффициент Cᴅ зависит от числа Рейнольдса. ρ — плотность воздуха, A — площадь сечения шара.',
+        'Квадратичная модель. Cᴅ постоянен, ρ — плотность воздуха, A — площадь сечения шара.',
+      ][mode];
+      return model + ' Скорость u измеряется относительно воздуха. Сила направлена против этого движения.';
+    },
+    () => ((p.mode === 3 ? airMode : p.mode) === 0 ? 'law-drag-linear' : 'law-drag-square'),
+  ],
+  [
+    'buoyancy_enabled',
+    'Сила Архимеда',
+    () => 'Сила направлена вверх. ρ — плотность среды, V — объём шара, g — ускорение свободного падения.',
+    () => 'law-archimedes',
+  ],
+  [
+    'bounce_enabled',
+    'Отскоки от земли',
+    () =>
+      'При ударе вертикальная скорость меняет знак. Коэффициент e показывает, какая её доля сохраняется. Меняется в разделе «Бросок».',
+    () => 'law-bounce',
+  ],
+  ['slow', 'Замедлять удары', () => 'Меняет только темп показа вблизи контакта.'],
+  [
+    'compare',
+    'Сравнить с вакуумом',
+    () => 'Пунктир показывает тот же опыт без сопротивления и силы Архимеда.',
+  ],
+];
+for (const [k, name] of switches) {
+  const row = document.createElement('div');
+  row.id = 'row-' + k;
+  row.className = 'setting';
+  $('switches').append(row);
+  toggle(row.id, k, name, false, () => {
+    if (k === 'slow') return;
+    if (k === 'compare') {
+      reference = $(k).checked
+        ? Physics.simulate({ ...p, mode: 3, drag_enabled: false, buoyancy_enabled: false })
+        : null;
+      scene.update();
+      paint();
+      return;
+    }
+    const v = $(k).checked,
+      obj = { [k]: v };
+    if (k === 'drag_enabled' || k === 'buoyancy_enabled') {
+      if (v) {
+        obj.mode = airMode;
+        if (!p.density) obj.density = 1.225;
+      } else if (!p[k === 'drag_enabled' ? 'buoyancy_enabled' : 'drag_enabled']) obj.mode = 3;
+    }
+
+    change(obj);
+  });
+  const b = btn(row.id, 'i', () => b.onfocus());
+  b.className = 'info';
+  b.setAttribute('aria-label', name + ' — пояснение');
+}
+function sync() {
+  $('row-compare').hidden = p.mode === 3;
+  $('row-slow').hidden = !(p.bounce_enabled || p.wall_enabled || p.wall_left_enabled);
+  for (const [k, , help, law] of switches) {
+    if (k in p) $(k).checked = p[k];
+    const b = $('row-' + k).querySelector('button');
+    tip(b, help(), law?.());
+    b.setAttribute('aria-description', help());
+  }
+}
+const tabs = ['Бросок', 'Шар', 'Среда', 'Стены'];
+tabs.forEach((n, i) =>
+  btn('tabs', n, () => {
+    tab = i;
+    fields();
+  }),
+);
+// The pointer uses screen coordinates, so invert y before measuring from the positive x axis.
+function directionDial(field, range, input, apply) {
+  const row = document.createElement('div'),
+    controls = document.createElement('div');
+  row.className = 'direction-row';
+  const dial = document.createElement('div');
+  dial.id = 'direction';
+  dial.tabIndex = 0;
+  dial.setAttribute('role', 'slider');
+  dial.setAttribute('aria-label', 'Направление броска');
+  dial.setAttribute('aria-valuemin', range.min);
+  dial.setAttribute('aria-valuemax', range.max);
+  dial.title = 'Поверни стрелку или выбери направление нажатием';
+  dial.innerHTML = `<svg viewBox="-34 -34 68 68" aria-hidden="true">
+   <circle r="32" fill="var(--plot)" stroke="var(--line)"/>
+   <path d="M-28 0H28M0 -28V28" stroke="var(--axis)" stroke-opacity=".55" stroke-dasharray="3 3"/>
+   <path d="M-32 0h5M27 0h5M0 -32v5M0 27v5" stroke="var(--axis)" stroke-width="1.5"/>
+   <g id="aim"><path d="M0 0H24M17 -6L24 0L17 6" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></g>
+   <circle r="3.5" fill="currentColor"/>
+  </svg>`;
+  field.before(row);
+  controls.append(field, range);
+  row.append(dial, controls);
+  const caption = document.createElement('span');
+  caption.append(field.firstChild);
+  const description = document.createElement('small');
+  caption.append(description);
+  field.prepend(caption);
+  input.setAttribute('aria-label', 'Угол броска, градусы');
+  function render() {
+    const a = p.angle;
+    const horizontal = Math.abs(a) === 90 ? '' : Math.abs(a) < 90 ? 'вправо' : 'влево';
+    const vertical = a === 0 || Math.abs(a) === 180 ? '' : a > 0 ? 'вверх' : 'вниз';
+    const direction = [horizontal, vertical].filter(Boolean).join(' и ');
+    $('aim').setAttribute('transform', 'rotate(' + -a + ')');
+    description.textContent = p.speed === 0 ? 'Скорость нулевая' : direction;
+    dial.setAttribute('aria-valuenow', a);
+    dial.setAttribute('aria-valuetext', fmt(a) + '°, ' + direction);
+  }
+  function set(angle) {
+    const value = clamp(angle, +range.min, +range.max);
+    if (value !== p.angle && apply(value)) input.value = fmt(value);
+  }
+  function point(e) {
+    const b = dial.getBoundingClientRect();
+    const x = e.clientX - b.left - b.width / 2,
+      y = b.top + b.height / 2 - e.clientY;
+    if (Math.hypot(x, y) < b.width * 0.09) return;
+    const angle = Math.round((Math.atan2(y, x) * 180) / Math.PI);
+    const axis = Math.round(angle / 90) * 90;
+    set(Math.abs(angle - axis) <= 3 ? axis : angle);
+  }
+  dial.onpointerdown = (e) => {
+    if (!e.isPrimary || e.button !== 0) return;
+    dial.setPointerCapture(e.pointerId);
+    point(e);
+  };
+  dial.onpointermove = (e) => {
+    if (dial.hasPointerCapture(e.pointerId)) point(e);
+  };
+  dial.onkeydown = (e) => {
+    const d = e.shiftKey ? 15 : 1;
+    const angle = {
+      ArrowLeft: p.angle - d,
+      ArrowRight: p.angle + d,
+      ArrowUp: p.angle + d,
+      ArrowDown: p.angle - d,
+      Home: -180,
+      End: 180,
+    }[e.key];
+    if (typeof angle === 'number') {
+      e.preventDefault();
+      set(angle);
+    }
+  };
+  render();
+  return render;
+}
+// A single obstacle moves with its settings. Once two walls have been used,
+// switching their visibility must preserve their independent dimensions.
+function wallPlacement(value) {
+  const next = { wall_enabled: Boolean(value & 1), wall_left_enabled: Boolean(value & 2) };
+  const side = value === 1 ? 'wall_' : value === 2 ? 'wall_left_' : null;
+  if (side) {
+    if (singleSide && singleSide !== side) {
+      next[side + 'x'] = -p[singleSide + 'x'];
+      for (const key of ['height', 'thickness', 'restitution']) {
+        next[side + key] = p[singleSide + key];
+      }
+    }
+    // Change only the horizontal component, and only on an explicit side selection.
+    const left = value === 2;
+    if ((left && Math.abs(p.angle) < 90) || (!left && Math.abs(p.angle) > 90)) {
+      next.angle = (p.angle < 0 ? -180 : 180) - p.angle;
+    }
+  }
+  if (!change(next)) return fields();
+  if (value === 3) singleSide = null;
+  else if (side && singleSide) singleSide = side;
+}
+function initialSide(params) {
+  if (params.wall_enabled === params.wall_left_enabled) return null;
+  return params.wall_enabled ? 'wall_' : 'wall_left_';
+}
+function fields() {
+  // A wall experiment can temporarily have both walls off. Keep the tab available
+  // so either wall can be brought back without resetting the other parameters.
+  const template = experiments[selected][1];
+  const walls =
+    p.wall_enabled || p.wall_left_enabled || template.wall_enabled || template.wall_left_enabled;
+  $('tabs').lastElementChild.hidden = !walls;
+  if (!walls && tab === 3) tab = 0;
+
+  [...$('tabs').children].forEach((el, i) => el.setAttribute('aria-pressed', i === tab));
+  const box = $('fields');
+  box.replaceChildren();
+  function field(name) {
+    const l = document.createElement('label');
+    l.className = 'field';
+    l.textContent = name;
+    box.append(l);
+    return l;
+  }
+  function select(name, items, index, fn) {
+    const el = document.createElement('select');
+    items.forEach((n, i) => el.add(new Option(n, i)));
+    el.selectedIndex = index;
+    el.onchange = () => fn(el.selectedIndex);
+    field(name).append(el);
+    return el;
+  }
+  let updateDirection;
+  function num(name, key, unit, scale = 1, slider = false) {
+    let [min, max] = Physics.limits[key] || [0, 0];
+    min *= scale;
+    max *= scale;
+    let v = p[key] * scale;
+    if (key === 'volume') {
+      v = volume(p.radius) * 1e6;
+      min = 0.53;
+      max = 523598.77;
+    }
+    if (key === 'rho') {
+      v = derive ? rho : p.mass / volume(p.radius);
+      min = 0.01;
+      max = 2e8;
+    }
+    const l = field(name),
+      wrap = document.createElement('span');
+    wrap.className = 'number';
+    const input = document.createElement('input');
+    input.id = 'field-' + key;
+    input.inputMode = 'decimal';
+    input.value = fmt(v);
+    input.disabled = key === 'mass' && derive;
+    input.title = 'От ' + fmt(min) + ' до ' + fmt(max) + ' ' + unit;
+    wrap.append(input);
+    const suffix = document.createElement('small');
+    suffix.textContent = unit;
+    wrap.append(suffix);
+    l.append(wrap);
+    let range;
+    function apply(n) {
+      if (!Number.isFinite(n) || n < min || n > max) {
+        $('error').textContent = name + ' · ' + input.title;
+        return false;
+      }
+      const old = rho,
+        was = derive;
+      let values = { [key]: n / scale };
+      if (key === 'rho') {
+        derive = true;
+        rho = n;
+        values = {};
+      }
+      if (key === 'volume') values = { radius: Math.cbrt((3 * n) / (4e6 * Math.PI)) };
+      if (!change(values, false)) {
+        rho = old;
+        derive = was;
+        return false;
+      }
+      v = n;
+      if (range) range.value = n;
+      if (key === 'angle' || key === 'speed') updateDirection?.();
+      if (tab === 1) {
+        const inputs = {
+          mass: p.mass * 1000,
+          radius: p.radius * 200,
+          volume: volume(p.radius) * 1e6,
+          rho: p.mass / volume(p.radius),
+        };
+        for (const [id, value] of Object.entries(inputs)) $('field-' + id).value = fmt(value);
+        $('field-mass').disabled = derive;
+        box.querySelector('select').selectedIndex = +derive;
+      }
+      if (tab === 2 && ['density', 'gravity', 'viscosity'].includes(key))
+        box.querySelector('select').selectedIndex = planets.length;
+      return true;
+    }
+    input.onchange = () => {
+      const raw = input.value.trim().replace(',', '.');
+      apply(/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(raw) ? Number(Number(raw).toFixed(2)) : NaN);
+      input.value = fmt(v);
+    };
+    input.onkeydown = (e) => {
+      if (e.key === 'Enter') input.blur();
+      if (e.key === 'Escape') {
+        input.value = fmt(v);
+        input.blur();
+      }
+      if (['ArrowUp', 'ArrowDown'].includes(e.key)) {
+        e.preventDefault();
+        apply(clamp(v + (e.key === 'ArrowUp' ? 1 : -1) * (e.shiftKey ? 0.1 : 1), min, max));
+        input.value = fmt(v);
+      }
+    };
+    if (slider) {
+      range = document.createElement('input');
+      range.type = 'range';
+      range.min = min;
+      range.max = max;
+      range.step = key === 'angle' ? 1 : 0.1;
+      range.value = v;
+      range.setAttribute('aria-label', name);
+      range.oninput = () => {
+        apply(+range.value);
+        input.value = fmt(v);
+      };
+      box.append(range);
+      if (key === 'angle') updateDirection = directionDial(l, range, input, apply);
+    }
+  }
+  if (!tab) {
+    const dropping = selected === dropPreset;
+    num(dropping ? 'Скорость вниз' : 'Начальная скорость', 'speed', 'м/с', 1, true);
+    if (!dropping) num('Угол броска', 'angle', '°', 1, true);
+    num('Высота над землёй', 'height', 'м', 1, true);
+    const more = document.createElement('details');
+    more.innerHTML = '<summary>Отскок и время опыта</summary>';
+    box.append(more);
+    num('Доля скорости', 'restitution', '%', 100);
+    num('Предел отскоков', 'max_bounces', 'раз');
+    num('Время до', 'max_time', 'с');
+    while (more.nextSibling) more.append(more.nextSibling);
+  } else if (tab === 1) {
+    select('Задать', ['Массу', 'Плотность'], +derive, (i) => {
+      rho = p.mass / volume(p.radius);
+      derive = !!i;
+      fields();
+    });
+    num('Масса', 'mass', 'г', 1000);
+    num('Диаметр', 'radius', 'см', 200);
+    num('Объём', 'volume', 'см³');
+    num('Плотность', 'rho', 'кг/м³');
+  } else if (tab === 2) {
+    select(
+      'Планета',
+      [...planets.map((a) => a[0]), 'Своя среда'],
+      [...planets, [null, p.gravity, p.density, p.viscosity * 1e6]].findIndex(
+        (a) => a[1] === p.gravity && a[2] === p.density && Math.abs(a[3] - p.viscosity * 1e6) < 1e-8,
+      ),
+      (i) => {
+        if (!planets[i]) {
+          $('field-gravity').focus();
+          return;
+        }
+        const [, gravity, density, mu] = planets[i];
+        change({
+          gravity,
+          density,
+          viscosity: mu / 1e6,
+          ...(!density ? { drag_enabled: false, buoyancy_enabled: false, mode: 3 } : {}),
+        });
+      },
+    );
+    if (planets.some((a) => a[4] && a[1] === p.gravity && p.density === 0)) {
+      const message = document.createElement('p');
+      message.className = 'note';
+      message.textContent =
+        'Используется только гравитация. Поверхность условная, атмосфера планеты не моделируется.';
+      box.append(message);
+    }
+    num('Ускорение g', 'gravity', 'м/с²');
+    select('Модель', ['Линейная', 'Сфера', 'Квадратичная', 'Вакуум'], p.mode, (i) => {
+      if (i !== 3) airMode = i;
+      change({
+        mode: i,
+        drag_enabled: i !== 3,
+        buoyancy_enabled: i !== 3 && p.buoyancy_enabled,
+        density: i !== 3 && !p.density ? 1.225 : p.density,
+      });
+    });
+    if (p.mode !== 3) {
+      num('Плотность', 'density', 'г/м³', 1000);
+      num('Ветер', 'wind', 'м/с');
+      if (p.mode === 1) num('Вязкость', 'viscosity', 'мкПа·с', 1e6);
+      if (p.mode === 0) num('Коэффициент b', 'linear_b', 'г/с', 1000);
+      if (p.mode === 2) num('Коэффициент Cᴅ', 'cd', '');
+    }
+  } else {
+    const modes = ['Без стен', 'Справа', 'Слева', 'С обеих сторон'];
+    const current = Number(p.wall_enabled) + 2 * Number(p.wall_left_enabled);
+    select('Расположение', modes, current, wallPlacement).parentElement.id = 'wall-modes';
+    if (!current) {
+      const empty = document.createElement('p');
+      empty.className = 'note';
+      empty.textContent = 'Выбери расположение, чтобы добавить одну или две стены.';
+      box.append(empty);
+      return;
+    }
+    for (const left of [false, true]) {
+      const k = left ? 'wall_left_' : 'wall_';
+      if (!p[k + 'enabled']) continue;
+      const panel = document.createElement('details');
+      panel.className = 'wall-settings';
+      panel.innerHTML = '<summary>' + (left ? 'Левая' : 'Правая') + ' стена</summary>';
+      panel.open = current !== 3 || editingLeft === left;
+      panel.ontoggle = () => {
+        if (panel.isConnected && panel.open) editingLeft = left;
+      };
+      box.append(panel);
+      num('Координата грани', k + 'x', 'м');
+      num('Высота', k + 'height', 'м');
+      num('Толщина', k + 'thickness', 'см', 100);
+      num('Отскок от стены', k + 'restitution', '%', 100);
+      while (panel.nextSibling) panel.append(panel.nextSibling);
+    }
+  }
+}
+$('back-experiment').onclick = () => visitExperiment(0);
+function visitExperiment(i) {
+  if (selected === i) return;
+  preset(i);
+  $('play').focus({ preventScroll: true });
+}
+function markPreset() {
+  $('experiment-nav').hidden = selected === 0;
+  $('active-experiment').textContent = experiments[selected][0];
+  [...$('presets').children].forEach((el, j) => el.setAttribute('aria-pressed', selected === j));
+  [...$('library').children].forEach((el, j) => el.setAttribute('aria-current', selected === j));
+}
+function preset(i, keepTab = false) {
+  $('tooltip').hidden = true;
+  selected = i;
+  derive = false;
+  const next = { ...defaults, ...experiments[i][1] };
+  singleSide = initialSide(next);
+  airMode = next.mode === 3 ? 1 : next.mode;
+  if (!keepTab) {
+    editingLeft = false;
+    tab =
+      next.wall_enabled || next.wall_left_enabled
+        ? 3
+        : next.mode !== 3 || next.gravity !== defaults.gravity
+          ? 2
+          : 0;
+  }
+  $('slow').checked = false;
+  scene.reset();
+  compute(next, i === 5 || i === 14);
+  fields();
+  markPreset();
+}
+const topics = [
+  ['Все'],
+  ['Бросок', 0, 4, 9, 10],
+  ['Отскоки', 1, 2, 3, 8, 11, 13],
+  ['Среда', 5, 6, 7, 12, 14, 15],
+];
+topics.forEach(([name, ...ids], i) =>
+  btn('topics', name, () => {
+    [...$('topics').children].forEach((b, j) => b.setAttribute('aria-pressed', i === j));
+    [...$('library').children].forEach((b, j) => (b.hidden = i > 0 && !ids.includes(j)));
+  }),
+);
+experiments.forEach(([n, , q], i) => {
+  if (i < 4) btn('presets', n, () => visitExperiment(i));
+  const b = btn('library', n, () => {
+    $('templates').close();
+    visitExperiment(i);
+  });
+  const a = document.createElement('small');
+  a.textContent = q;
+  b.append(a);
+});
+$('count').textContent = experiments.length;
+$('topics').firstChild.click();
+$('reset').onclick = () => preset(selected, true);
+const showChart = createCharts($('charts'));
+const eventLabels = { ground: 'Земля', left: 'Левая стена', right: 'Правая стена' };
+for (const [id, title] of Object.entries({
+  templates: 'Все опыты',
+  data: 'Графики и данные',
+  events: 'События',
+  guide: 'Инструкция',
+  formulas: 'Формулы',
+})) {
+  const head = document.createElement('div');
+  head.className = 'dialog-head';
+  head.innerHTML = '<h2 id="' + id + '-title">' + title + '</h2><button aria-label="Закрыть">×</button>';
+  $(id).prepend(head);
+  $(id).setAttribute('aria-labelledby', id + '-title');
+  head.lastChild.onclick = () => $(id).close();
+}
+document.querySelectorAll('[data-open]').forEach(
+  (b) =>
+    (b.onclick = () => {
+      pause();
+      const id = b.dataset.open;
+      if (id === 'templates') $('topics').firstChild.click();
+      if (id === 'formulas') constants();
+      if (id === 'events') {
+        $('hits').textContent = flight.impacts.length ? '' : 'Столкновений нет';
+        flight.impacts.forEach((e) => {
+          const b = btn('hits', seconds(e.t) + ' с · ' + eventLabels[e.kind], () => {
+            $('events').close();
+            seek(e.t);
+          });
+          const note = document.createElement('small');
+          note.textContent =
+            'Скорость ' +
+            fmt(Math.hypot(...e.before.slice(3, 5))) +
+            ' → ' +
+            fmt(Math.hypot(...e.after.slice(3, 5))) +
+            ' м/с · Импульс ' +
+            fmt(e.impulse) +
+            ' Н·с · Потеря ' +
+            fmt(e.loss) +
+            ' Дж';
+          b.append(note);
+        });
+      }
+      $(id).showModal();
+      $(id).scrollTop = 0;
+      if (id === 'data') showChart();
+    }),
+);
+function save(name, blob) {
+  if (macExport) {
+    const reader = new FileReader();
+    reader.onload = () => macExport.postMessage({ name, data: reader.result.split(',')[1] });
+    reader.onerror = () => ($('loadError').textContent = 'Не удалось подготовить файл.');
+    reader.readAsDataURL(blob);
+    return;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = name;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function csv(name, rows) {
+  save(
+    name + '.csv',
+    new Blob(
+      [
+        '\ufeff' +
+          rows.map((row) => row.map((v) => (typeof v === 'number' ? fmt(v) : v)).join(';')).join('\r\n'),
+      ],
+      { type: 'text/csv;charset=utf-8' },
+    ),
+  );
+}
+$('csv').onclick = () =>
+  csv('flight', [
+    ['t_s', 'x_m', 'h_m', 'vx_m_s', 'vy_m_s', 'drag_x_N', 'drag_y_N', 'K_J', 'U_J', 'Re', 'Cd'],
+    ...flight.rows.map((q) => {
+      const f = Physics.forces(p, q[3], q[4]);
+      return [...q, f.re, f.cd];
+    }),
+  ]);
+$('imp').onclick = () =>
+  csv('impacts', [
+    ['t_s', 'surface', 'vx_before', 'vy_before', 'vx_after', 'vy_after', 'impulse_Ns', 'loss_J'],
+    ...flight.impacts.map((e) => [
+      e.t,
+      e.kind,
+      ...e.before.slice(3, 5),
+      ...e.after.slice(3, 5),
+      e.impulse,
+      e.loss,
+    ]),
+  ]);
+$('png').onclick = () => $('plot').toBlob((blob) => save('flight.png', blob));
+$('json').onclick = () =>
+  save(
+    'experiment.json',
+    new Blob([JSON.stringify({ parameters: p, selected, compare: !!reference, derive, singleSide })], {
+      type: 'application/json',
+    }),
+  );
+$('open').onclick = () => $('file').click();
+$('file').onchange = async (e) => {
+  try {
+    const file = e.target.files[0];
+    if (!file || file.size > 100000) throw Error('Выбери JSON опыта до 100 КБ.');
+    const obj = JSON.parse(await file.text()),
+      values = obj.parameters || obj,
+      next = { ...defaults };
+    if (
+      !values ||
+      typeof values !== 'object' ||
+      Array.isArray(values) ||
+      !Object.keys(next).some((k) => Object.hasOwn(values, k))
+    )
+      throw Error('Нет параметров опыта.');
+    for (const k in next) if (Object.hasOwn(values, k)) next[k] = values[k];
+    Physics.validate(next);
+    if (obj.selected === dropPreset) next.angle = experiments[dropPreset][1].angle;
+    if (next.mode === 3 || !next.density) {
+      next.mode = 3;
+      next.drag_enabled = next.buoyancy_enabled = false;
+    } else if (!Object.hasOwn(values, 'buoyancy_enabled')) next.buoyancy_enabled = true;
+    scene.reset();
+    compute(next, obj.compare === true);
+    derive = obj.derive === true;
+    rho = p.mass / volume(p.radius);
+    airMode = p.mode === 3 ? 1 : p.mode;
+    selected = Number.isInteger(obj.selected) && experiments[obj.selected] ? obj.selected : 0;
+    singleSide = initialSide(p);
+    if (
+      obj.singleSide === null ||
+      (!Object.hasOwn(obj, 'singleSide') &&
+        experiments[selected][1].wall_left_enabled &&
+        experiments[selected][1].wall_enabled)
+    )
+      singleSide = null;
+    if (!p.wall_enabled && !p.wall_left_enabled && ['wall_', 'wall_left_'].includes(obj.singleSide))
+      singleSide = obj.singleSide;
+    markPreset();
+    fields();
+    $('data').close();
+    $('loadError').textContent = '';
+  } catch (err) {
+    $('loadError').textContent = err instanceof SyntaxError ? 'Некорректный JSON.' : err.message;
+  } finally {
+    e.target.value = '';
+  }
+};
+function theme(dark) {
+  document.documentElement.classList.toggle('dark', dark);
+  $('theme').textContent = dark ? '☀' : '☾';
+  $('theme').title = dark ? 'Светлая тема' : 'Тёмная тема';
+  if (flight) scene.draw();
+}
+theme(false);
+$('theme').onclick = () => theme(!document.documentElement.classList.contains('dark'));
+$('scale').onchange = () => document.body.style.setProperty('--scale', $('scale').value);
+document.onkeydown = (e) => {
+  if (e.key === 'Escape') $('tooltip').hidden = true;
+  if (e.repeat || document.querySelector('dialog[open]') || e.target.matches('input,button,select')) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    $('play').click();
+  }
+  if (e.code === 'KeyR') $('restart').click();
+};
+window.addEventListener(
+  'scroll',
+  () => {
+    if (!$('tooltip').hidden && tipOwner) {
+      if (tipOwner.matches(':hover')) tipOwner.onmouseenter();
+      else $('tooltip').hidden = true;
+    }
+  },
+  { passive: true },
+);
+document.onvisibilitychange = () => {
+  if (document.hidden) pause();
+};
+preset(0);
+new ResizeObserver(() => scene.draw()).observe($('plot'));
+function tableRows(id, rows) {
+  const target = $(id);
+  target.replaceChildren();
+  for (const row of rows) {
+    const tr = target.insertRow();
+    for (const v of row) tr.insertCell().textContent = v;
+  }
+}
+tableRows(
+  'planet-data',
+  planets.map(([n, g, d, mu]) => [n, fmt(g), d ? fmt(1000 * d) : '—', d ? fmt(mu) : '—']),
+);
+function constants() {
+  const air = p.mode !== 3;
+  const state = Physics.sample(flight, time);
+  const f = Physics.forces(p, state[3], state[4]);
+  const percent = (v) => fmt(v * 100) + ' %';
+  tableRows('live-constants', [
+    ['Число пи', 'π', '≈ ' + fmt(Math.PI)],
+    ['Ускорение свободного падения', 'g', fmt(p.gravity) + ' м/с²'],
+    ['Плотность среды', 'ρ', fmt(air ? p.density * 1000 : 0) + ' г/м³'],
+    [
+      'Динамическая вязкость',
+      'μ',
+      p.mode === 1 && p.drag_enabled ? fmt(p.viscosity * 1e6) + ' мкПа·с' : '—',
+    ],
+    ['Линейное сопротивление', 'b', p.mode === 0 && p.drag_enabled ? fmt(p.linear_b * 1000) + ' г/с' : '—'],
+    [
+      p.mode === 1 ? 'Сопротивление при t = ' + seconds(time) + ' с' : 'Коэффициент сопротивления',
+      'Cᴅ',
+      p.drag_enabled && (p.mode === 2 || (p.mode === 1 && f.re > 0)) ? fmt(f.cd) : '—',
+    ],
+    ['Отскок от земли', 'e', p.bounce_enabled ? percent(p.restitution) : '—'],
+    ['Правая стена', 'e₁', p.wall_enabled ? percent(p.wall_restitution) : '—'],
+    ['Левая стена', 'e₂', p.wall_left_enabled ? percent(p.wall_left_restitution) : '—'],
+  ]);
+}
+for (const button of $('formula-pages').children)
+  button.onclick = () => {
+    for (const item of $('formula-pages').children) {
+      item.setAttribute('aria-pressed', item === button);
+      $(item.getAttribute('aria-controls')).hidden = item !== button;
+    }
+  };
+
+</script></body></html>
